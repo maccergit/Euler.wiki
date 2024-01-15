@@ -17,6 +17,14 @@ Optimize the previous approach by taking advantage of the fact that Fibonacci nu
 ### 03
 Optimize the previous approach by avoiding generating the odd values altogether - substitute the values for the odd values into the formulas, and then simplify to get : 
 
+```math
+\displaystyle E_n = 4E_{n - 1} + E_{n - 2}
+```
+
+This is a bit faster, but we still are generating all the previous even values to get to the one we want, and we are seeing diminishing returns by optimizing the current approach : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/17109cd8-167c-4a2b-845f-fbfc1f4739c1" height="400" />
+
 ### 04
 TODO
 ### 05
