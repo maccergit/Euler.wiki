@@ -41,6 +41,6 @@ and the first few elements are what we want - but it goes beyond the provided li
 \frac{(limit // n)^2(limit // n + 1)}{2} \implies \frac{(limit // 3)^2(limit // 3 + 1)}{2} + \frac{(limit // 5)^2(limit // 5 + 1)}{2} - \frac{(limit // 15)^2(limit //15 + 1)}{2}
 ```
 
-This results in sub-microsecond execution times (!), so we can benchmark these by running them 1 million times each.  These also appear to grow in scale as the limit increases, and extending the graph out to 10 billion increased to just over 1 microsecond.  I believe Python's support for unlimited size numbers is what caused the scale to increase, but it's a very small increase.  Deeper investigation reveals for most purposes, it's a fixed time of around 1 µsec.
+This results in sub-microsecond execution times (!), so we can benchmark these by running them 1 million times each.  These also appear to grow in scale as the limit increases, and extending the graph out to 10 billion increased to just over 1 microsecond.  I believe Python's support for unlimited size numbers is what caused the scale to increase, but it's a very small increase.  Deeper investigation reveals for most purposes, it's a fixed time of around 1 µsec - but at sub-µsec resolution, the signal is noisy.
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/1195f386-57bf-4821-acfa-ad11e2d66430" height="400" />
