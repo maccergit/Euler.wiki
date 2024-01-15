@@ -18,5 +18,6 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * Each of the implementations follows a standard template - headers (note the explicit use of UTF-8 to allow characters beyond ANSI), the code for the solution, some assertion testing (usually confirming the small example in the problem description), the display of the actual answer, and then timing information in two formats : a table showing the timing of the sample and actual problem, and a graphical plot showing how the implementation scales over a range of problem sizes.  For more timing details, see the wiki page for the utils project.
 ### Project Pages
 * [Prob 0001 ‐ Multiples of 3 and 5](https://github.com/maccergit/Euler/wiki/Prob-0001-%E2%80%90-Multiples-of-3-and-5)
+* [Prob 0002 - Even Fibonacci Numbers](https://github.com/maccergit/Euler/wiki/Prob-0002-%E2%80%90-Even-Fibonacci-numbers)
 ### Final Notes
 This is a work in progress, and probably always will be.  It is one hobby among many, and thus only sporadically gets attention.  This repo was created because I discovered things were getting complex enough to need version control, and I needed a way to store projects that was not tied to a particular machine.  For a similar project with a focus on Python string processing capabilities and bioinformatics, see the Rosalind repository.
