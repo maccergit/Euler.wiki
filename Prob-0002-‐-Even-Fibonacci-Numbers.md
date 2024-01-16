@@ -26,6 +26,32 @@ This is a bit faster, but we still are generating all the previous even values t
 <img src="https://github.com/maccergit/Euler/assets/16789458/17109cd8-167c-4a2b-845f-fbfc1f4739c1" height="400" />
 
 ### 04
-TODO
+There is a closed form for computing a Fibonacci number without having to compute all the previous ones.  In our case, since we are computing sums, we need all those previous numbers - but it's worth seeing if using the closed form does any better.  So, we use Binet's Formula for computing a Fibonacci number : 
+
+```math
+\displaystyle \frac{\phi^n - \upsilon^n}{\sqrt{5}}
+```
+
+where : 
+
+```math
+\displaystyle \phi = \frac{1 + \sqrt{5}}{2}
+```
+```math
+\displaystyle \upsilon = 1 - \phi
+```
+
+However, this assumes we know when to stop.  We can check the result to see if we have hit the limit, or we can derive the index from the formula to get : 
+
+```math
+\displaystyle n = \frac{log_e{(limit)} + \frac{log_e{(5)}}{2}}{log_e{(\phi)}}
+```
+
+Even though computing the index is complicated, we only need to do it once, instead of running a comparison on every result to see if we have reached the limit.
+
+While this is a much faster approach to generating a single Fibonacci number, building a sum by traversing the ones we need turns out to be a bit slower due to the extra work done to compute each item in the series.  It would be better to get a closed form for the sum of the elements, but that is beyond me - the best I was able to do was to compute the sum of the numerators, and then finally divide by $\sqrt{5}$ - the goal being to reduce the number of operations done for each element.  Even pulling as much out of the repeating loop as possible, the end result is still slower than the optimized direct approach.
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/167aee99-6a7d-4367-9dd5-f781e6051466" height="400" />
+
 ### 05
 TODO
