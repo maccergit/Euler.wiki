@@ -54,4 +54,10 @@ While this is a much faster approach to generating a single Fibonacci number, bu
 <img src="https://github.com/maccergit/Euler/assets/16789458/167aee99-6a7d-4367-9dd5-f781e6051466" height="400" />
 
 ### 05
-TODO
+The SymPy library includes a function to compute Fibonacci numbers - so let's see if the library has a better way to do things.  Turns out this is a case where "rolling your own" has much better performance - I'm not sure why the library is so slow, unless it is because it is incurring the overhead of doing the math symbolically instead of numerically.
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/30d650f5-3a16-4c12-a6b6-d75c56a44db7" height="400" />
+
+NOTES
+
+If future problems include a need to compute Fibonacci numbers, then the optimized code should be refactored out to the "utils" project.
