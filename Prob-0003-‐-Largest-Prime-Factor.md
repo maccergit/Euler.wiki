@@ -9,10 +9,30 @@ Even though the resulting implementation is fast enough to get the example resul
 <img src="https://github.com/maccergit/Euler/assets/16789458/95753245-4190-45f8-a733-fd9d4559147f" height="400" />
 
 ### 02
-TODO
+This version does not worry about computing primes, but simply finds factors from smallest to largest using pure trial division.  This means it won't skip over composite numbers - but it also does not take any time trying to compute primes.  We know the results are primes, as it returns the smallest factor available and then divides by the found number and factors the result.  Without the overhead of generating primes (so we can skip composites), the end result is much faster.  In fact, it's so much faster that I put it in my "utils" module to be used by later problems.
+
+NOTE : The values used for the timing plot may seem unusual.  The algorithm is sensitive to the value being factored, and it takes much longer to factor a large prime (which is just itself as the factor) than composite value of the same magnitude.  I thus provided values that I knew would be composed of 2's and 5's (aka "10's") by ending the values with 0's.  To add variety, once the 0's are removed, the remaining digits are a multiple of 5 (because they end with 5) - but once that 5 is factored out, then they end with 1.  At this point, all bets are off - they may be a multiple of 3, or they may even be prime.  I note the value provided for the problem was also carefully chosen to be a composite of much smaller factors.
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/3b4248ca-f6c0-42bf-b4c5-84a52f847726" height="400" />
+
 ### 03
-TODO
+SymPy includes its own sieve.  Using a standard library instead of rolling your own has several benefits : 
+* Code can be cleaner.  A well written library will abstract out much of the problem space, hiding the details of the implementation.  However, a poorly written library can leak details - but this is also likely to be an issue with "roll your own", leading to undesired code coupling.
+* Libraries like SymPy can include implementations that use techniques beyond what I know.  These implementations may be faster, or more robust, or better tested - and I get the benefit of this by simply replacing my code with the library call.  Ideally, one is a drop in replacement for the other, and avoids the need to write code to address any "impedance mismatch".
+* As libraries are improved, I may gain the benefits of the updates without writing any new code by simply updating the library.
+Thus, we return to the original algorithm, but use the sieve from SymPy - and it turns out SymPy's sieve is about 1000x faster (note the scale is µsec, not msec) : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/243f983b-c7c6-42ef-914a-909d0813d74f" height="400" />
+
 ### 04
-TODO
+Of course, why use the library to implement a factoring algorithm when the library provides one?  SymPy also includes its own factoring algorithm, which I expect takes advantage of advanced factoring techniques : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/6c71fc27-09b8-4516-97be-f95bba730f50" height="400" />
+
 ### 05
-TODO
+The [pyprimesieve](https://github.com/jaredks/pyprimesieve) library is a wrapper around [primesieve](https://github.com/kimwalisch/primesieve), which is a very fast sieve implementation.  Unfortunately, pyprimesieve does not appear to have any recent updates, so we may not be getting the benefits of the latest primesieve.  Even so, the numbers are impressive : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/4552a856-fb47-42e8-86de-9f2d8f2e33c9" height="400" />
+
+### 06
+TODO - there appears to be a currently maintained alternative to pyprimesieve, called primesieve-python - try this and compare
