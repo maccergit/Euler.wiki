@@ -5,7 +5,7 @@ Research into palindromic numbers on the web turns up a detailed wikipedia page 
 With multiplication being commutative ($ab=ba$), we can cut the number of tests in half by avoiding duplicates : if we have tested $ab$, then we don't need to test $ba$.
 
 ### 01
-This is a direct implementation that uses the optimizations listed above.  Again, Python's generator comprehension and string slice syntax make this easy to implement, even with the optimizations.  This approach scales so poorly with larger limits that it's not feasible to build a graph with many data point, so we just include the tabular output : 
+This is a direct implementation that uses the optimizations listed above.  Again, Python's generator comprehension and string slice syntax make this easy to implement, even with the optimizations.  This approach scales so poorly with larger limits that it's not feasible to build a graph with many data points, so we just include the tabular output : 
 
 |limit|time (msec)|
 |-----|----|
