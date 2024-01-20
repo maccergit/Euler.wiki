@@ -21,12 +21,27 @@ A more efficient approach is to factor the numbers 1..limit, and then use these 
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/b162f68d-08b7-46c7-8c84-69d3b95e6931" height="400" />
 
+This allows us to scale to much large limits : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/9e3190a8-e879-4b98-b6ed-4ed5b36a940d" height="400" />
+
+At this point, you may be asking why we would need to scale to such large limits.  Consider adding fractions with unequal denominators - the first step is to find the lowest common denominator, which is the LCM of the denominators.  Now consider adding elements of a series (such as a Taylor series or a Maclaurin series expansion of a function).  These are often fractions, and computing the series to desired accuracy may require adding a large number of fractions with different denominators - thus the need to compute the LCM of a large set of numbers.
+
 ### 05
-TODO
+SymPy includes an integer LCM function for an arbitrary number of arguments, so we don't need to roll our own.  It's also pretty fast : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/7a145305-4f63-493e-9c96-e81c0731d004" height="400" />
+
 ### 06
-TODO
+NumPy also includes an LCM function.  However, it only operates on 2 arguments at a time (although being an array processing library, the arguments can be more than just scalars).  Numpy also includes the "reduce()" ufunc that allows reduction of an array or iterable along an axis, repeatedly applying the indicated function to each element.  This turns out to be even faster than the SymPy version :  
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/211bbb63-56e5-4b1d-b0db-c2974ecf5696" height="400" />
+
 ### 07
-TODO
+Returning to factoring to find the LCM, but using the fastest factoring we have found so far (pyprimesieve), we do much better than the brute force factoring - but not as good as the libraries :  
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/505d63e7-84e6-4117-b6f2-429b494aa9e6" height="400" />
+
 ### 08
 TODO
 ### 09
