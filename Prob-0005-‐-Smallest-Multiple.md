@@ -23,7 +23,7 @@ A more efficient approach is to factor the numbers 1..limit, and then use these 
 
 This allows us to scale to much large limits : 
 
-<img src="https://github.com/maccergit/Euler/assets/16789458/9e3190a8-e879-4b98-b6ed-4ed5b36a940d" height="400" />
+<img src="https://github.com/maccergit/Euler/assets/16789458/a1d08aec-bf8b-4376-8556-94d9216644ef" height="400" />
 
 At this point, you may be asking why we would need to scale to such large limits.  Consider adding fractions with unequal denominators - the first step is to find the lowest common denominator, which is the LCM of the denominators.  Now consider adding elements of a series (such as a Taylor series or a Maclaurin series expansion of a function).  These are often fractions, and computing the series to desired accuracy may require adding a large number of fractions with different denominators - thus the need to compute the LCM of a large set of numbers.
 
@@ -43,6 +43,41 @@ Returning to factoring to find the LCM, but using the fastest factoring we have 
 <img src="https://github.com/maccergit/Euler/assets/16789458/505d63e7-84e6-4117-b6f2-429b494aa9e6" height="400" />
 
 ### 08
-TODO
+Some research reveals that another way to find the LCM is to use the "greatest common divisor" (GCD) : 
+
+```math
+\displaystyle lcd(a,b) = \frac{ab}{gcd(a,b)}
+```
+
+This works because the GCD is the product of the common set of prime factors in both arguments.  The product of both arguments provides two copies of the factors in the GCD, along with one copy each of the prime factor unique to each argument.  Dividing by the GCD cancels out one of the copies of the GCD in the numerator, leaving the product of the GCD and the unique prime factor for each argument - which is the LCM.  This turns the problem into how to find the GCD, which is another well studied problem.
+
+One of the earliest computational algorithms was recorded by Euclid at ~300BC and is called "Euclid's Method", although it's believed the algorithm was well known before that time.  This algorithm is the center of many areas of mathematics, and the original version has been improved upon - the improved version using modulo arithmetic is the version shown here : 
+
+```math
+\displaystyle gcd(a,b) = \begin{dcases}
+                           a & b = 0 \\
+                           gcd(b,a \bmod b) &
+                         \end{dcases}
+```
+
+This results in better times than the best factoring approach, but is still slower than the library versions : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/37d3cad1-0dc7-4bc5-8ac3-5fe49821c922" height="400" />
+
 ### 09
-TODO
+The standard libraries include a GCD function - perhaps that can be used to improve the GCD version of the code...and it does, but still slower than NumPy : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/90d26b18-5a2d-4e19-b4c0-dca73f8ea579" height="400" />
+
+### 10
+Since Python 3.9, the standard libraries also include their own LCM function that almost as fast as NumPy : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/b97f82ae-fef8-4e3c-b835-3f408b2bd836" height="400" />
+
+The big question is how does the NumPy version scale on larger limits compared to the math library version : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/e3502750-d05f-42dc-89a6-8ae1c21b377c" height="400" />
+<img src="https://github.com/maccergit/Euler/assets/16789458/c70c6dbd-2767-47bc-8928-76592c798aaf" height="400" />
+
+NumPy is the clear winner - and further exploration shows what appears to be linear scale even up to a limit of 10 million, running in under 2 seconds.
+
