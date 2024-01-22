@@ -23,5 +23,6 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * [Prob 0004 - Largest Palindrome Product](https://github.com/maccergit/Euler/wiki/Prob-0004-%E2%80%90-Largest-Palindrome-Product)
 * [Prob 0005 - Smallest Multiple](https://github.com/maccergit/Euler/wiki/Prob-0005-%E2%80%90-Smallest-Multiple)
 * [Prob 0005 - Sum Square Difference](https://github.com/maccergit/Euler/wiki/Prob-0005-%E2%80%90-Sum-Square-Difference)
+* [Prob 0006 - Lattice Paths](https://github.com/maccergit/Euler/wiki/Prob-0006-%E2%80%90-Lattice-Paths)
 ### Final Notes
 This is a work in progress, and probably always will be.  It is one hobby among many, and thus only sporadically gets attention.  This repo was created because I discovered things were getting complex enough to need version control, and I needed a way to store projects that was not tied to a particular machine.  For a similar project with a focus on Python string processing capabilities and bioinformatics, see the Rosalind repository.
