@@ -34,7 +34,9 @@ This simply returns the product of multiplying each element of "iterable" :
 ```
 However, as of Python 3.8, "math.prod()" is available - it's faster, and should be used instead.
 ### utils.timing
-Used to provide a wrapper around the Python "timeit" module to produce tabular or graphical display of performance of solutions.  There are three functions defined : 
+Used to provide a wrapper around the Python "timeit" module to produce tabular or graphical display of performance of solutions.  Each of the projects uses these to provide timing info so we can compare algorithms and implementations.  Values for "count" and "scale" are typically chosen by hand using trial and error to come up with reasonable values that provide good timing information while still running in a reasonable amount of time (typically a couple seconds).  For example, if a solution tends to run in the milliseconds range, and I want to plot 10 points, then I will pick a count size of 100 : 100 count * 10 plot points * msec yields a total time in the seconds range.  Depending on how noisy the data is, the average of 100 runs / plot point may be good enough.
+
+There are three functions defined : 
 #### timing(parm, count, scale)
 Wraps "timeit" to call the "solution()" method defined in each problem.  Assumes "solution()" takes a parameter, which is passed through from the provided arguments.  "timeit" is set up to run "solution()" multiple times, as specified by "count", and then an average time is computed.  The resulting time is then multiplied by "scale" to allow for return values in scales other than seconds.
 #### table_timing(parms, count, scale, title = '')
