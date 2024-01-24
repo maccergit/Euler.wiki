@@ -53,3 +53,39 @@ Before leaving the iterative approach, let's see if we can get vectorize what we
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/1813470d-ff8e-4935-b6c2-b98b1cfea7d7" height="400" />
 
+### 07
+Debugging the previous implementations required examination of the grid, which revealed a familiar pattern : [Pascal's triangle](https://en.wikipedia.org/wiki/Pascal's_triangle).  Thinking further about how the grid is created confirmed this is in the case - and Pascal's triangle is well known as being tied to binomial coefficients (this is also discussed in the problem discussion paper).  Knowing this, we can use the binomial formula to get a closed form for the solution : 
+
+```math
+\displaystyle \binom{2\times{limit}}{limit} = \prod_{i = 1}^{limit}{\frac{limit + i}{i}}
+```
+
+While still not as fast as the memoized solution, it's much faster than the iterative approaches and scales to large limits : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/2631827c-be09-4231-a138-0bfa1ac9f6d8" height="400" />
+
+### 08
+Rather than looping and computing a running product, if we note the denominators are the product of 1..limit, then that is the factorial of $limit$.  Since math.prod() and math.factorial() are both available, let's try using those on the formula to see if the libraries help - and they do : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/bb89970c-dd1a-4ba0-af10-5b06eaf74b1e" height="400" />
+
+### 09
+Examination of the formula reveals that if you have a fast factorial function, it can be simplified even further to : 
+
+```math
+\displaystyle \binom{2\times{limit}}{limit} = \frac{(2 \times limit)!}{(limit!)^2}
+```
+
+and this reduces the execution time even more : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/26b730de-0881-4f40-9327-ad848fc2bfee" height="400" />
+
+### 10
+It turns out that the SciPy library contains a full implementation of the binomial formula.  However, it's important to specify the "exact = True" option, otherwise it will use the Gamma function to estimate factorials - and we are looking for exact answers.  It turns out to not be as fast as the previous solution - I suspect it ends up computing extra factorials and does some other conversions or checks to make it more robust : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/4ba467e1-f9cb-4f71-81f1-a1d1697960ce" height="400" />
+
+### 11
+There is even an implementation of the binomial formula in the standard "math" library.  For some reason, these library solutions match the slowest of the closed form solutions - but even then, they are fast enough for most needs - and the resulting code is very easy to read.  However, it shows that just because a library is out there does not mean it will be the fastest implementation.  Unless you need the absolute best performance, I would still recommend using this form - it's plenty fast, and is the easiest to code and understand.  As the library implementation improves, code using the library will automatically get those improvements with updates to the library : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/e52dd97a-09c8-42f3-9b97-8b2f9a096f55" height="400" />
