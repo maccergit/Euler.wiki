@@ -24,6 +24,7 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * [Prob 0005 - Smallest Multiple](https://github.com/maccergit/Euler/wiki/Prob-0005-%E2%80%90-Smallest-Multiple)
 * [Prob 0006 - Sum Square Difference](https://github.com/maccergit/Euler/wiki/Prob-0005-%E2%80%90-Sum-Square-Difference)
 * [Prob 0007 - 10001st Prime](https://github.com/maccergit/Euler/wiki/Prob-0007-%E2%80%90-10001st-Prime)
+* [Prob 0008 - Largest Product in a Series](https://github.com/maccergit/Euler/wiki/Prob-0008-%E2%80%90-Largest-Product-in-a-Series)
 * [Prob 0015 - Lattice Paths](https://github.com/maccergit/Euler/wiki/Prob-0006-%E2%80%90-Lattice-Paths)
 ### Final Notes
 This is a work in progress, and probably always will be.  It is one hobby among many, and thus only sporadically gets attention.  This repo was created because I discovered things were getting complex enough to need version control, and I needed a way to store projects that was not tied to a particular machine.  For a similar project with a focus on Python string processing capabilities and bioinformatics, see the [Rosalind](https://github.com/maccergit/Rosalind) repository.
