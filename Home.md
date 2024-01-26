@@ -28,5 +28,6 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * [Prob 0009 - Special Pythagorean Triplet](https://github.com/maccergit/Euler/wiki/Prob-0009-%E2%80%90-Special-Pythagorean-Triplet)
 * [Prob 0015 - Lattice Paths](https://github.com/maccergit/Euler/wiki/Prob-0006-%E2%80%90-Lattice-Paths)
 * [Prob 0016 - Power Digit Sum](https://github.com/maccergit/Euler/wiki/Prob-0016-%E2%80%90-Power-Digit-Sum)
+* [Prob 0017 - Number Letter Counts](https://github.com/maccergit/Euler/wiki/Prob-0017-%E2%80%90-Number-Letter-Counts)
 ### Final Notes
 This is a work in progress, and probably always will be.  It is one hobby among many, and thus only sporadically gets attention.  This repo was created because I discovered things were getting complex enough to need version control, and I needed a way to store projects that was not tied to a particular machine.  For a similar project with a focus on Python string processing capabilities and bioinformatics, see the [Rosalind](https://github.com/maccergit/Rosalind) repository.
