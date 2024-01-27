@@ -18,14 +18,40 @@ We can then let the longest side "c" range in the integer values from $\frac{lim
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/df8f664d-18a2-44ca-baf0-ce32bf8924a5" height="400" />
 
-While this is in the millisecond range, and is plenty fast to solve the problem, it also appears to have approximately quadratic behavior - so this would not scale well to much larger limits.
-
+While this is in the millisecond range, and is plenty fast to solve the problem, it also appears to have approximately quadratic behavior - so this would not scale well to much larger limits : 10000 runs in 3.5 seconds, and I extrapolate that 100000 would take almost 6 minutes, and 1 million would take almost 10 hours.
 ### 02
-TODO
+Another easy optimization is the realization that of "a" and "b", one must be odd and the other must be even.  Also, we can iterate over the allowed ranges for "a" and "b", which are smaller than the allowed ranges for "c".  Finally, the filtered generator comprehension syntax used in the solution above does not stop when the solution is found, but instead runs the loops to completion and then returns the first good result.  However, including the trial check in the loops allows for short-circuiting the loops once a solution is found.  This runs much faster : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/f88fe4e3-ab4f-459a-ab31-b5e215a075ae" height="400" />
+
+However, we only changed the multiplier of the quadratic behavior, and I predict it would still take a couple hours to process with a limit of a million.
 ### 03
-TODO
+If we use the perimeter formula of $c = limit - a - b$, plug it into the Pythagorean formula to eliminate "c", and then solve for "b", we get an equation for "b" in terms of "a" and the limit : 
+
+```math
+\displaystyle b = limit + \frac{limit^2}{2(a - limit)}
+```
+
+This allows us to iterate only over the range for "a", and then compute "b" and "c".  If we use integer division, we can then run the same trial to verify the result is a Pythagorean triplet, and stop once we find the solution.  This is orders of magnitude faster : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/c2b81d63-0ebf-4c99-a82d-74f33aa988c5" height="400" />
+
+Further investigation reveals that not only does this run the original problem in µsec times, but it appears to scale in a linear fashion - so even a limit of 1 million runs in 70 milliseconds.  However, we are still generating triplets that are not Pythagorean triplets, and thus need to test for this.
 ### 04
-TODO
+What if we could generate all primitive Pythagorean triplets?  Then, we would just need to see which ones have the correct perimeter to get the solution.  A little research revels that there are many ways to generate Pythagorean triplets.  Once way uses "p" and "q", natural numbers that cannot both be odd.  Given this, then : 
+
+```math
+\displaystyle \begin{align}
+  a &= 2pq \\
+  b &= p^2 - q^2 \\
+  c &= p^2 + q^2
+\end{align}
+```
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/8cce3e94-dbf0-4f2c-976f-13ea86bb2f95" height="400" />
+
+While fairly fast, it's not as fast the the fastest solution we have see so far - and the scale is quadratic (as expected, since we have nested loops), so the time rapidly grows - again, it would take a couple hours for a 1 million limit.
+
 ### 05
 TODO
 ### 06
