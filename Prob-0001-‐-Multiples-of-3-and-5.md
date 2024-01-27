@@ -14,7 +14,7 @@ The sample limit of 10 and problem limit of 1000 are not a stretch for modern ma
 Another brute force method, but smarter - because we count by 3's or 5's to skip the trial division.  However, we need to be careful to avoid double counting values that are multiples of both 3 and 5 (such as 15).  These will all be multiples of 15, so we can do the same approach to compute the sum of 15's and remove the extra value at the end : 
 
 ```math
-\displaystyle\sum_{i=1}^{3i \le limit}{3i} + \sum_{j=1}^{5j \le limit}{5j}  - \sum_{k=1}^{15k \le limit}{15k}
+\displaystyle \sum_{i=1}^{3i \le limit}{3i} + \sum_{j=1}^{5j \le limit}{5j}  - \sum_{k=1}^{15k \le limit}{15k}
 ```
 
 This also appears to scale linearly, but is about 3x faster : 
