@@ -1,3 +1,5 @@
+Once a good approach to this is done, we can also try [Prob 0067](https://github.com/maccergit/Euler/wiki/Prob-0067-%E2%80%90-Maximum-Path-Sum-II).
+
 ### 01
 One approach is to try and find all paths through the tree - but we already know that will be slow (the problem tells us that it does not scale), and implementing it appears to be a bit of trouble.  However, if we realize that the problem can be broken into pieces, we can try a recursive approach.  Note that from the root of the tree, there are only two paths that can be taken - each forming a sub-tree of the original tree, and the final result will be the larger of the largest path from each sub-tree plus the value for the root.  However, finding the largest path from a sub-tree is the same as the original problem, just with a smaller tree (the sub-tree).  The exit condition for the recursion is the trivial case of getting a tree that is just a single element - it's the value of the that element.  Note that memoization is probably not much gain here, as we are unlikely to get the same tree multiple times.
 
