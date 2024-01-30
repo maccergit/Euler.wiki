@@ -1,1 +1,5 @@
-TODO
+This is basically the same problem as [Prob 0018](https://github.com/maccergit/Euler/wiki/Prob-0018-%E2%80%90-Maximum-Path-Sum-I), but scaled to 100 rows read from a file.
+### 01
+We don't even think about a brute force approach here - so we start with the solution for Prob 0018 and see it it does the trick,
+
+The first thing we do is examine the data file, and the first obvious issue is the name does not exactly match what was shown in the problem - it has a "0067-" prefix.  Not a problem, but something we need to remember when we open the file - we don't want to retype all the data but instead load it from the file.  The data is in a nice format - each row separated by newlines, left justified, and space between data values - looks like all data values are two digits, some with leading zero.  To use the existing solution, we want to read it in to a list of lists, split on spaces.
