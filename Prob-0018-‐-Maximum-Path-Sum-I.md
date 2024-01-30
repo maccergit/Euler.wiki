@@ -5,4 +5,9 @@ As the problem states, this is a small enough data set that we can solve this us
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/ebb794f4-dc3c-4e6e-a7af-aee894ec3c26" height="400" />
 
+### 02
+**SPOILER ALERT** - The "trick" algorithm is revealed here.
 
+Many recursive approaches end up having a corresponding iterative approach, maybe we can find one here...
+
+On observation, we note that as we traverse every path, we end up hitting all of the last nodes in the tree.  If we start with the last nodes, we observe that every leaf node in the sub-tree above the last row covers all the possible paths, except for the choice of two nodes in the last row.  Thus, looking at the last row of the sub-tree means we get all the possible paths without their last node - and the largest path will be the largest of those paths plus the larger of the two possible nodes it could take.  Since we don't know in advance which of the paths in the sub-tree will be largest, we can simply examine the choices for each of the leaf nodes in the sub-tree and pick the larger path.  Since we are using a running total, and the sum is the same if we add the items in order or in reverse order, we can add the value to the sub-tree leaf nodes, and then iterate again on the sub-tree.  Once we get to the root, it will contain the total for the longest path.  This should scale with the number of elements in the tree - which is much better than before.
