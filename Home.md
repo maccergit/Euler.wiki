@@ -26,6 +26,7 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * [Prob 0007 - 10001st Prime](https://github.com/maccergit/Euler/wiki/Prob-0007-%E2%80%90-10001st-Prime)
 * [Prob 0008 - Largest Product in a Series](https://github.com/maccergit/Euler/wiki/Prob-0008-%E2%80%90-Largest-Product-in-a-Series)
 * [Prob 0009 - Special Pythagorean Triplet](https://github.com/maccergit/Euler/wiki/Prob-0009-%E2%80%90-Special-Pythagorean-Triplet)
+* [Prob 0010 - Summation of Primes](https://github.com/maccergit/Euler/wiki/Prob-0010-%E2%80%90-Summation-of-Primes)
 * [Prob 0015 - Lattice Paths](https://github.com/maccergit/Euler/wiki/Prob-0006-%E2%80%90-Lattice-Paths)
 * [Prob 0016 - Power Digit Sum](https://github.com/maccergit/Euler/wiki/Prob-0016-%E2%80%90-Power-Digit-Sum)
 * [Prob 0017 - Number Letter Counts](https://github.com/maccergit/Euler/wiki/Prob-0017-%E2%80%90-Number-Letter-Counts)
