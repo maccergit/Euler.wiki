@@ -33,5 +33,12 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * [Prob 0018 - Maximum Path Sum I](https://github.com/maccergit/Euler/wiki/Prob-0018-%E2%80%90-Maximum-Path-Sum-I)
 * [Prob 0019 - Counting Sundays](https://github.com/maccergit/Euler/wiki/Prob-0019-%E2%80%90-Counting-Sundays)
 * [Prob 0067 - Maximum Path Sum II](https://github.com/maccergit/Euler/wiki/Prob-0067-%E2%80%90-Maximum-Path-Sum-II)
+### Works In Progress / TODO / Areas to Investigate
+This is work waiting to be done, listed here so I don't forget what still needs attention : 
+* Prob 0009.07 : Matrix multiplication - see wikipedia "Tree of primitive Pythagorean triples"
+* Prob 0009 : Dickson's method, when s and t are coprime - see wikipedia "Formulas for generating Pythagorean triples", "Dickson's method"
+* Prob 0009 : code from problem discussion (builds on diophantine)
+* wiki pages for prob0010 - prob0014
+* Latest probs to work on (currently prob0019)
 ### Final Notes
 This is a work in progress, and probably always will be.  It is one hobby among many, and thus only sporadically gets attention.  This repo was created because I discovered things were getting complex enough to need version control, and I needed a way to store projects that was not tied to a particular machine.  For a similar project with a focus on Python string processing capabilities and bioinformatics, see the [Rosalind](https://github.com/maccergit/Rosalind) repository.
