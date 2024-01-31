@@ -19,9 +19,17 @@ Yet another modification is to remove the composite elements from the dict, inst
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/37b70894-9c4f-4835-b7d4-42cb21fb0410" height="400" />
 
-Since NumPy supports arrays that have fast element access, and it also supports fast vector operations, I wonder if a sieve implementation using vector markup would be faster.
-
 ### 05
-TODO
+So far, we have been using a dict to provide fast access to elements by their value, to avoid iterating through lists to get to a particular index.  However, NumPy provides fast arrays in memory (like classic C arrays : $startLocation + index \times dataLength$) along with optimized vector math operations.  Experience has shown that simply converting to NumPy arrays and hoping the fast array access will speed things up is a loss - the conversion between NumPy and regular Python data introduces too much overhead.  However, NumPy shines when vector operations can be included, because we then get parallelization via SIMD and multithreading.  It turns out that we can get about another 2x improvement : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/7ed45e8a-8b39-4bce-8538-fa101a6b19b3" height="400" />
+
 ### 06
-TODO
+SymPy also has a routine to return all the primes in a range of two values - so it's trivial to write the code to sum them up.  However, the result is not very fast : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/e6d1bd6d-0f3f-44fa-b055-9beeb6279d19" height="400" />
+
+### 07
+We also have pyprimesieve, which is our fastest prime generator so far.  It happens to include a built-in function to compute the sum of the primes to a limit - all we need to do is return the resulting value.  It runs so fast we can easily go beyond the problem limit and still be orders of magnitude faster : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/4b0cc97f-e574-4464-ae8b-74de9bd04c4a" height="400" />
