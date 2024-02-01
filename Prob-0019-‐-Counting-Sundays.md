@@ -20,3 +20,12 @@ A big change is the simple test cases embedded in the solution - the objects kno
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/e6bc3288-7b5e-4f76-9ab3-60a724840d6f" height="400" />
 
+### 04
+A little research into computing the day of the week turns up a nice Wikipedia article on [determination of the day of the week](https://en.wikipedia.org/wiki/Determination_of_the_day_of_the_week#Mathematical_algorithms).  By implementing Gauss's Algorithm, we no longer need to iterate each year from 1900 to find the starting date of the current year.  This turns the quadratic complexity to linear complexity : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/acab44c4-221c-46d0-a270-7d795a2724fd" height="400" />
+
+### 05
+While Python includes date/time data types, they are not aware of calendar details (like day of week or number of days in each month).  Instead, Python also includes the standard "calendar" library to address these needs.  This library even has a function to return the details for a given month and year, which is exactly what we need for this problem - the return value is a tuple composed of the day of the week for the first day of the month, along with the number of days in the month.  The resulting code is much simpler : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/3f87a76e-8272-4899-b6a2-38822b4cdffb" height="400" />
