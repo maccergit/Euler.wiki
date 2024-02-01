@@ -26,6 +26,6 @@ A little research into computing the day of the week turns up a nice Wikipedia a
 <img src="https://github.com/maccergit/Euler/assets/16789458/acab44c4-221c-46d0-a270-7d795a2724fd" height="400" />
 
 ### 05
-While Python includes date/time data types, they are not aware of calendar details (like day of week or number of days in each month).  Instead, Python also includes the standard "calendar" library to address these needs.  This library even has a function to return the details for a given month and year, which is exactly what we need for this problem - the return value is a tuple composed of the day of the week for the first day of the month, along with the number of days in the month.  The resulting code is much simpler : 
+While Python includes date/time data types, they are not aware of calendar details (like day of week or number of days in each month).  Instead, Python also includes the standard "calendar" library to address these needs.  This library even has a function to return the details for a given month and year, which is exactly what we need for this problem - the return value is a tuple composed of the day of the week for the first day of the month, along with the number of days in the month.  The resulting code is much simpler  - although it appears to have some extra overhead (probably error checking or handling of special cases to make it more robust) : 
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/3f87a76e-8272-4899-b6a2-38822b4cdffb" height="400" />
