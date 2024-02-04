@@ -27,5 +27,9 @@ NumPy has built in support for finding diagonals of an array.  Replacing the cod
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/42bfeb49-0e48-47b8-bf63-71f0cb3ccb74" height="400" />
 
+TODO : Consider using taking full diagonals from the data array (the interface allows specifying which diagonal to use), and the slicing the result to the correct length.
 
 ### 05
+TODO
+### 06
+TODO
