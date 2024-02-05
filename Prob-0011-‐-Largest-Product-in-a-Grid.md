@@ -25,7 +25,7 @@ to :
 ### 04
 NumPy has built in support for finding diagonals of an array.  Replacing the code that finds the indices for the diagonals with NumPy's built in support results in an interesting change in the performance characteristics.  Note that since we don't want the full diagonal of the array, we use NumPy's ability to return a smaller array by using slices along each axis before finding the diagonal : 
 
-<img src="https://github.com/maccergit/Euler/assets/16789458/023b9a10-85e5-4a0d-a973-ef4563082ffe" height="400" />
+<img src="https://github.com/maccergit/Euler/assets/16789458/b537e86f-0430-4ff6-97f7-85659f9c7853" height="400" />
 
 ### 05
 TODO
