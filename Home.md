@@ -39,7 +39,7 @@ This is work waiting to be done, listed here so I don't forget what still needs 
 * Prob 0009.07 : Matrix multiplication - see wikipedia "Tree of primitive Pythagorean triples"
 * Prob 0009 : Dickson's method, when s and t are coprime - see wikipedia "Formulas for generating Pythagorean triples", "Dickson's method"
 * Prob 0009 : code from problem discussion (builds on diophantine)
-* wiki pages for prob0011 - prob0014, prob0020
+* wiki pages for prob0012 - prob0014, prob0020
 * Latest probs to work on (currently prob0021)
 ### Final Notes
 This is a work in progress, and probably always will be.  It is one hobby among many, and thus only sporadically gets attention.  This repo was created because I discovered things were getting complex enough to need version control, and I needed a way to store projects that was not tied to a particular machine.  For a similar project with a focus on Python string processing capabilities and bioinformatics, see the [Rosalind](https://github.com/maccergit/Rosalind) repository.
