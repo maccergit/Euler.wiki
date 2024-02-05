@@ -39,6 +39,7 @@ This is work waiting to be done, listed here so I don't forget what still needs 
 * Prob 0009.07 : Matrix multiplication - see wikipedia "Tree of primitive Pythagorean triples"
 * Prob 0009 : Dickson's method, when s and t are coprime - see wikipedia "Formulas for generating Pythagorean triples", "Dickson's method"
 * Prob 0009 : code from problem discussion (builds on diophantine)
+* Prob 0011 : Investigate using NumPy library stride_tricks for sliding window/successive slices in solutions.
 * wiki pages for prob0012 - prob0014, prob0020
 * Latest probs to work on (currently prob0021)
 ### Final Notes
