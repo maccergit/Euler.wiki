@@ -24,7 +24,7 @@ A conservative estimate is the execution time triples for each additional cell i
 ### 02
 Some observation on the execution of the recursive algorithm reveals that it recomputes the path for the same vertices over and over again, which makes this a strong candidate for memoization.  Fortunately, the previous problem shows that we don't need to roll own own memoization approach in Python - we can simply add the "@functools.cache" decorator to the recursive function.  Not only is this fast enough to get our answer, but it's fast enough to go far beyond the limit specified in the problem : 
 
-<img src="https://github.com/maccergit/Euler/assets/16789458/903150d2-acda-4dda-89cf-330e2d81cd18" height="400" />
+<img src="https://github.com/maccergit/Euler/assets/16789458/de4827dd-2899-41a5-9131-c1f08a4621ba" height="400" />
 
 The biggest issue with this approach is that we can only go a bit beyond the original limit - even though it appears we have the CPU to explore further, Python runs out of stack space.  While we could alter the stack size allocation, let's try other approaches.
 ### 03
