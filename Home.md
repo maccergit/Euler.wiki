@@ -22,7 +22,7 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * [Prob 0003 - Largest Prime Factor](https://github.com/maccergit/Euler/wiki/Prob-0003-%E2%80%90-Largest-Prime-Factor)
 * [Prob 0004 - Largest Palindrome Product](https://github.com/maccergit/Euler/wiki/Prob-0004-%E2%80%90-Largest-Palindrome-Product)
 * [Prob 0005 - Smallest Multiple](https://github.com/maccergit/Euler/wiki/Prob-0005-%E2%80%90-Smallest-Multiple)
-* [Prob 0006 - Sum Square Difference](https://github.com/maccergit/Euler/wiki/Prob-0005-%E2%80%90-Sum-Square-Difference)
+* [Prob 0006 - Sum Square Difference](https://github.com/maccergit/Euler/wiki/Prob-0006-%E2%80%90-Sum-Square-Difference)
 * [Prob 0007 - 10001st Prime](https://github.com/maccergit/Euler/wiki/Prob-0007-%E2%80%90-10001st-Prime)
 * [Prob 0008 - Largest Product in a Series](https://github.com/maccergit/Euler/wiki/Prob-0008-%E2%80%90-Largest-Product-in-a-Series)
 * [Prob 0009 - Special Pythagorean Triplet](https://github.com/maccergit/Euler/wiki/Prob-0009-%E2%80%90-Special-Pythagorean-Triplet)
