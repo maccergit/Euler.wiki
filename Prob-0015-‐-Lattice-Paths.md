@@ -30,7 +30,7 @@ The biggest issue with this approach is that we can only go a bit beyond the ori
 ### 03
 We can take what we learned from the recursive approach to develop an iterative approach.  Since each cell depends on the values below and to the right, if we start at the bottom right corner of the grid, and then move upwards and leftwards, then the cells we visit will use values we have already calculated - and there is no need to recurse.  This results in iterating through the grid once to get the final result, and if we store the results in a grid as we calculate them, we don't need to keep intermediate results on the stack.  Since Python does not have a native 2-D array type, we will start by using a NumPy array.
 
-Unfortunately, the obvious approach is not very satisfying - while this approach is fast enough to solve the original problem, we discover that using datatype "int" overflows long before the stack size limit, and it also runs a lot slower than the memoized approach : 
+Unfortunately, the obvious approach is not very satisfying - while this approach is fast enough to solve the original problem, we discover that using datatype "int" overflows long before the stack size limit : 
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/42f35207-b93a-48ef-953a-6d90be550f01" height="400" />
 
@@ -39,7 +39,7 @@ We can address the overflow by telling NumPy to use a Python integer object, ins
 <img src="https://github.com/maccergit/Euler/assets/16789458/1e4d6f6a-b52a-4f6b-bd9f-6e17f2f94039" height="400" />
 
 ### 04
-Another way to implement the iterative approach is to use a list of lists to hold the grid.  While still slower than the memoized approach, it's almost 2x faster than using NumPy : 
+Another way to implement the iterative approach is to use a list of lists to hold the grid.  It's almost 2x faster than using NumPy : 
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/6dd5e52e-402f-47f8-99a4-949ec20a6082" height="400" />
 
@@ -49,18 +49,18 @@ Yet another iterative way involves using a dictionary to hold the computed value
 <img src="https://github.com/maccergit/Euler/assets/16789458/3776ba05-317b-4d1a-8739-7e0563b2d69a" height="400" />
 
 ### 06
-Before leaving the iterative approach, let's see if we can get vectorize what we can - NumPy includes ways to speed up vector operations.  The tricky part is that, while we can add a row to a row, we need to repeatedly add a rolling sum of the already calculated values across the row.  If we did this in a loop, we would not gain any benefit - but NumPy includes the "cumsum()" function that returns an array of cumulative sums from summing the items of an array.  Since the result is computed "left to right", and we are using the array "right to left", we need to flip the cumulative sum to use it.  The end result is the fastest iterative result so far (by a small amount), but it's still a far cry from the memoized recursive call.
+Before leaving the iterative approach, let's see if we can get vectorize what we can - NumPy includes ways to speed up vector operations.  The tricky part is that, while we can add a row to a row, we need to repeatedly add a rolling sum of the already calculated values across the row.  If we did this in a loop, we would not gain any benefit - but NumPy includes the "cumsum()" function that returns an array of cumulative sums from summing the items of an array.  Since the result is computed "left to right", and we are using the array "right to left", we need to flip the cumulative sum to use it.  The end result is the fastest iterative result so far (by a small amount) : 
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/1813470d-ff8e-4935-b6c2-b98b1cfea7d7" height="400" />
 
 ### 07
-Debugging the previous implementations required examination of the grid, which revealed a familiar pattern : [Pascal's triangle](https://en.wikipedia.org/wiki/Pascal's_triangle).  Thinking further about how the grid is created confirmed this is in the case - and Pascal's triangle is well known as being tied to binomial coefficients (this is also discussed in the problem discussion paper).  Knowing this, we can use the binomial formula to get a closed form for the solution : 
+Debugging the previous implementations required examination of the grid, which revealed a familiar pattern : [Pascal's triangle](https://en.wikipedia.org/wiki/Pascal's_triangle).  Thinking further about how the grid is created confirmed this is the case - and Pascal's triangle is well known as being tied to binomial coefficients (this is also discussed in the problem discussion paper).  Knowing this, we can use the binomial formula to get a closed form for the solution : 
 
 ```math
 \displaystyle \binom{2\times{limit}}{limit} = \prod_{i = 1}^{limit}{\frac{limit + i}{i}}
 ```
 
-While still not as fast as the memoized solution, it's much faster than the iterative approaches and scales to large limits : 
+This is much faster and scales to large limits : 
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/2631827c-be09-4231-a138-0bfa1ac9f6d8" height="400" />
 
