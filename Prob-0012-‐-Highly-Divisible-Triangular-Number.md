@@ -18,9 +18,15 @@ Putting this all together with our home grown factorization library produces the
 <img src="https://github.com/maccergit/Euler/assets/16789458/99dd2077-2c93-475a-9fe2-80ad4a6543c4" height="400" />
 
 ### 02
-TODO
+We also know that our home grown prime factoring code is not the fastest, and we can substitute in faster libraries.  Note that exploration of the libraries reveals that some other calls may allow us to get the powers of the prime factors directly without having to count them ourselves.  SymPy can even provide us directly with the divisor count - the resulting solution is an order of magnitude faster and much simpler to read : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/a96b2bf2-a24b-4e0c-a3ec-8ce08d81d845" height="400" />
+
 ### 03
-TODO
+The fastest prime factorization we have so far is the pyprimesieve library.  It's almost as easy as SymPy, as it returns the factors and their associated power, so we don't need to count the prime factors to get the powers.  Using it give use another order of magnitude performance increase : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/eeafd562-f440-415f-8255-2151ab0c8114" height="400" />
+
 ### 04
 TODO
 ### 05
