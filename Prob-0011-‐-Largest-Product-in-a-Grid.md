@@ -8,7 +8,7 @@ The curve is interesting.  Apparently, short lists are fast enough that the othe
 ### 02
 Since this the data is a large numeric array, it would seem to be a good candidate for NumPy, which provides special support for array processing.  However, experience has shown that with taking advantage of the vectorization provided by NumPy, simply replacing Python lists with NumPy arrays will actually decrease performance - any performance improvement is offset by the overhead of using NumPy.  This is shown here, where the list of lists is replaced with a NumPy array, but only the minimum changes to the code to use NumPy have been made.  Note the use of the same "list of lists" indexing into the NumPy array, as if it were still a list of lists : 
 
-<img src="https://github.com/maccergit/Euler/assets/16789458/b25eba07-c2fc-4dad-bf13-e95ef086c045" height="400" />
+<img src="https://github.com/maccergit/Euler/assets/16789458/5cdf96ae-d014-43c8-8ad4-9cbc8de206b8" height="400" />
 
 ### 03
 As first step to improving the NumPy version is to replace the Python "list of lists" indexing with NumPy's array indexing - it's a small syntax change, but it appears to impact performance.  The change is to turn : 
@@ -20,16 +20,16 @@ to :
 [index1, index2]
 ```
 
-<img src="https://github.com/maccergit/Euler/assets/16789458/aecee4e3-3469-4b07-8d26-2b0a0e086ba9" height="400" />
+<img src="https://github.com/maccergit/Euler/assets/16789458/92d424b6-184d-455c-83ed-acf34e3beb14" height="400" />
 
 ### 04
 NumPy has built in support for finding diagonals of an array.  Replacing the code that finds the indices for the diagonals with NumPy's built in support results in an interesting change in the performance characteristics.  Note that since we don't want the full diagonal of the array, we use NumPy's ability to return a smaller array by using slices along each axis before finding the diagonal : 
 
-<img src="https://github.com/maccergit/Euler/assets/16789458/42bfeb49-0e48-47b8-bf63-71f0cb3ccb74" height="400" />
-
-TODO : Consider using taking full diagonals from the data array (the interface allows specifying which diagonal to use), and the slicing the result to the correct length.
+<img src="https://github.com/maccergit/Euler/assets/16789458/023b9a10-85e5-4a0d-a973-ef4563082ffe" height="400" />
 
 ### 05
 TODO
 ### 06
+TODO
+### 07
 TODO
