@@ -29,6 +29,7 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * [Prob 0010 - Summation of Primes](https://github.com/maccergit/Euler/wiki/Prob-0010-%E2%80%90-Summation-of-Primes)
 * [Prob 0011 - Largest Product in a Grid](https://github.com/maccergit/Euler/wiki/Prob-0011-%E2%80%90-Largest-Product-in-a-Grid)
 * [Prob 0012 - Highly Divisible Triangular Number](https://github.com/maccergit/Euler/wiki/Prob-0012-%E2%80%90-Highly-Divisible-Triangular-Number)
+* [Prob 0013 - Large Sum](https://github.com/maccergit/Euler/wiki/Prob-0013-%E2%80%90-Large-Sum)
 * [Prob 0015 - Lattice Paths](https://github.com/maccergit/Euler/wiki/Prob-0015-%E2%80%90-Lattice-Paths)
 * [Prob 0016 - Power Digit Sum](https://github.com/maccergit/Euler/wiki/Prob-0016-%E2%80%90-Power-Digit-Sum)
 * [Prob 0017 - Number Letter Counts](https://github.com/maccergit/Euler/wiki/Prob-0017-%E2%80%90-Number-Letter-Counts)
