@@ -92,9 +92,10 @@ Note that the result "eq" is displayed using $\LaTeX$ formatting (underscore for
 
 ```math
   \displaystyle \begin{align}
-    a &= t_0 \tag{1} \\
-    b &= t_0 + t_1 \tag{2} \\
-    c &= 12 - 2t_0 - t_1 \tag{3}
+      & \tag{tuple index} \\
+    a &= t_0 \tag{0} \\
+    b &= t_0 + t_1 \tag{1} \\
+    c &= 12 - 2t_0 - t_1 \tag{2}
   \end{align}
 ```
 
