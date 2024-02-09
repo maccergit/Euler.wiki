@@ -30,6 +30,7 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * [Prob 0011 - Largest Product in a Grid](https://github.com/maccergit/Euler/wiki/Prob-0011-%E2%80%90-Largest-Product-in-a-Grid)
 * [Prob 0012 - Highly Divisible Triangular Number](https://github.com/maccergit/Euler/wiki/Prob-0012-%E2%80%90-Highly-Divisible-Triangular-Number)
 * [Prob 0013 - Large Sum](https://github.com/maccergit/Euler/wiki/Prob-0013-%E2%80%90-Large-Sum)
+* [Prob 0014 - Longest Collatz Sequence](https://github.com/maccergit/Euler/wiki/Prob-0014-%E2%80%90-Longest-Collatz-Sequence)
 * [Prob 0015 - Lattice Paths](https://github.com/maccergit/Euler/wiki/Prob-0015-%E2%80%90-Lattice-Paths)
 * [Prob 0016 - Power Digit Sum](https://github.com/maccergit/Euler/wiki/Prob-0016-%E2%80%90-Power-Digit-Sum)
 * [Prob 0017 - Number Letter Counts](https://github.com/maccergit/Euler/wiki/Prob-0017-%E2%80%90-Number-Letter-Counts)
@@ -42,7 +43,7 @@ This is work waiting to be done, listed here so I don't forget what still needs 
 * Prob 0009 : Dickson's method, when s and t are coprime - see wikipedia "Formulas for generating Pythagorean triples", "Dickson's method"
 * Prob 0009 : code from problem discussion (builds on diophantine)
 * Prob 0011 : Investigate using NumPy library stride_tricks for sliding window/successive slices in solutions.
-* wiki pages for prob0014, prob0020 - prob0023
+* wiki pages for prob0020 - prob0023
 * Latest probs to work on (currently prob0024)
 ### Final Notes
 This is a work in progress, and probably always will be.  It is one hobby among many, and thus only sporadically gets attention.  This repo was created because I discovered things were getting complex enough to need version control, and I needed a way to store projects that was not tied to a particular machine.  For a similar project with a focus on Python string processing capabilities and bioinformatics, see the [Rosalind](https://github.com/maccergit/Rosalind) repository.
