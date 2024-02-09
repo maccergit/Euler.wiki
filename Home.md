@@ -36,6 +36,7 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * [Prob 0017 - Number Letter Counts](https://github.com/maccergit/Euler/wiki/Prob-0017-%E2%80%90-Number-Letter-Counts)
 * [Prob 0018 - Maximum Path Sum I](https://github.com/maccergit/Euler/wiki/Prob-0018-%E2%80%90-Maximum-Path-Sum-I)
 * [Prob 0019 - Counting Sundays](https://github.com/maccergit/Euler/wiki/Prob-0019-%E2%80%90-Counting-Sundays)
+* [Prob 0020 - Factorial Digit Sum](https://github.com/maccergit/Euler/wiki/Prob-0020-%E2%80%90-Factorial-Digit-Sum)
 * [Prob 0067 - Maximum Path Sum II](https://github.com/maccergit/Euler/wiki/Prob-0067-%E2%80%90-Maximum-Path-Sum-II)
 ### Works In Progress / TODO / Areas to Investigate
 This is work waiting to be done, listed here so I don't forget what still needs attention : 
