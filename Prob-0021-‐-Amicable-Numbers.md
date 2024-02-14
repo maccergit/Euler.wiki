@@ -15,4 +15,33 @@ Another way of finding the divisors is to look at all the combinations of produc
 <img src="https://github.com/maccergit/Euler/assets/16789458/84155032-af25-46fc-97be-48a6d5dba841" height="400" />
 
 Even though this is a couple orders of magnitude faster than the initial trial division method, it is still much slower than the optimized trial division approach.  This was a surprise, as usually the approaches that use factoring end up being more efficient than the direct methods.
+### 01
+#### "What's a few milliseconds among friends?"
+And so we now look at the solutions to be problem.  The direct approach is to iterate over the range of candidates, getting the sum of the divisors (note they need to be "proper divisors", so routines that return the number itself need to remove it from the sum), and then getting the sum of the divisors again to see it the result matches the original number.
+
+For our first try, let's use the non-optimal way of finding divisors.  It works, and even returns the answer in a couple seconds : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/7ae99991-6247-4bd5-9272-3fe6f593b59c" height="400" />
+
+However, the quadratic growth is concerning - especially when we start with a timing measured in seconds.
+### 02
+Using the optimized trial division approach to finding divisors, we get much better results : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/54fdc380-af54-4213-8bfe-dbc3a379fc10" height="400" />
+
+### 03
+A little research reveals that the sum of the divisors can be computed without getting all of the divisors, but instead can be computed directly from the prime factors and their exponents : 
+
+```math
+\displaystyle \sum{\text{divisors}} = \prod{\frac{p^{power + 1} - 1}{p - 1}}
+```
+
+Doing this with our basic factorization library, we still get a performance improvement over the best trial division approach : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/470b4a25-8d76-4f34-bb1d-eb91b60836ac" height="400" />
+
+### 04
+If we combine the previous solution with our fastest factorization library, we get another improvement in performance : 
+
+<img src="https://github.com/maccergit/Euler/assets/16789458/7604fc19-de29-4d34-9d73-3dfd60de052b" height="400" />
 
