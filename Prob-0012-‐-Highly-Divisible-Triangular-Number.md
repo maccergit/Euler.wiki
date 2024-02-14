@@ -23,7 +23,7 @@ We also know that our home grown prime factoring code is not the fastest, and we
 <img src="https://github.com/maccergit/Euler/assets/16789458/a96b2bf2-a24b-4e0c-a3ec-8ce08d81d845" height="400" />
 
 ### 03
-The fastest prime factorization we have so far is the pyprimesieve library.  It's almost as easy as SymPy, as it returns the factors and their associated power, so we don't need to count the prime factors to get the powers.  Using it give use another order of magnitude performance increase : 
+The fastest prime factorization we have so far is the pyprimesieve library.  It's almost as easy as SymPy, as it returns the factors and their associated power, so we don't need to count the prime factors to get the powers.  Using it gives us another order of magnitude performance increase : 
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/eeafd562-f440-415f-8255-2151ab0c8114" height="400" />
 
