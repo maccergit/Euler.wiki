@@ -41,6 +41,7 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * [Prob 0022 - Names Scores](https://github.com/maccergit/Euler/wiki/Prob-0022-%E2%80%90-Names-Scores)
 * [Prob 0023 - Non-Abundant Sums](https://github.com/maccergit/Euler/wiki/Prob-0023-%E2%80%90-Non%E2%80%90Abundant-Sums)
 * [Prob 0024 - Lexicographic Permutations](https://github.com/maccergit/Euler/wiki/Prob-0024-%E2%80%90-Lexicographic-Permutations)
+* [1000-Digit Fibonacci Number](https://github.com/maccergit/Euler/wiki/Prob-0025-%E2%80%90-1000%E2%80%90Digit-Fibonacci-Number)
 * [Prob 0067 - Maximum Path Sum II](https://github.com/maccergit/Euler/wiki/Prob-0067-%E2%80%90-Maximum-Path-Sum-II)
 ### Works In Progress / TODO / Areas to Investigate
 This is work waiting to be done, listed here so I don't forget what still needs attention : 
@@ -48,7 +49,7 @@ This is work waiting to be done, listed here so I don't forget what still needs 
 * Prob 0009 : Dickson's method, when s and t are coprime - see wikipedia "Formulas for generating Pythagorean triples", "Dickson's method"
 * Prob 0009 : code from problem discussion (builds on diophantine)
 * Prob 0011 : Investigate using NumPy library stride_tricks for sliding window/successive slices in solutions.
-* wiki pages for prob0025 - prob0033
+* wiki pages for prob0026 - prob0033
 * Latest probs to work on (currently prob0034)
 ### Final Notes
 This is a work in progress, and probably always will be.  It is one hobby among many, and thus only sporadically gets attention.  This repo was created because I discovered things were getting complex enough to need version control, and I needed a way to store projects that was not tied to a particular machine.  For a similar project with a focus on Python string processing capabilities and bioinformatics, see the [Rosalind](https://github.com/maccergit/Rosalind) repository.
