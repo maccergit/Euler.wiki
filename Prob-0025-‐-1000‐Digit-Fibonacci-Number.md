@@ -33,4 +33,4 @@ Now that we have ways to generate a Fibonacci number without iterating through a
 <img src="https://github.com/maccergit/Euler/assets/16789458/61463c00-ad76-47a9-9838-602f82998f1c" height="400" />
 
 ### Final Notes
-One thing to keep in mind : we used the arbitrary precision libraries so that we could have larger floats - not so that we could have better precision.
+One thing to keep in mind : we used the arbitrary precision libraries so that we could have larger floats - not so that we could have better precision.  While there may be cases where the better precision is needed, that was not the case here.  Increasing the precision slows down performance - doubling the precision cuts the performance in half.  This might make it seem that reducing the precision from the default would help performance - but that turns out not to be the case.  It appears that the libraries are tuned to be optimal at the default settings, and reducing the precision simply causes a reduction in functionality for no performance gain (and possibly a performance decrease).
