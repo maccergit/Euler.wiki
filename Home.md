@@ -41,7 +41,7 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * [Prob 0022 - Names Scores](https://github.com/maccergit/Euler/wiki/Prob-0022-%E2%80%90-Names-Scores)
 * [Prob 0023 - Non-Abundant Sums](https://github.com/maccergit/Euler/wiki/Prob-0023-%E2%80%90-Non%E2%80%90Abundant-Sums)
 * [Prob 0024 - Lexicographic Permutations](https://github.com/maccergit/Euler/wiki/Prob-0024-%E2%80%90-Lexicographic-Permutations)
-* [1000-Digit Fibonacci Number](https://github.com/maccergit/Euler/wiki/Prob-0025-%E2%80%90-1000%E2%80%90Digit-Fibonacci-Number)
+* [Prob 0025 - 1000-Digit Fibonacci Number](https://github.com/maccergit/Euler/wiki/Prob-0025-%E2%80%90-1000%E2%80%90Digit-Fibonacci-Number)
 * [Prob 0067 - Maximum Path Sum II](https://github.com/maccergit/Euler/wiki/Prob-0067-%E2%80%90-Maximum-Path-Sum-II)
 ### Works In Progress / TODO / Areas to Investigate
 This is work waiting to be done, listed here so I don't forget what still needs attention : 
