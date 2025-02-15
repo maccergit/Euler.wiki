@@ -9,7 +9,7 @@ A direct approach uses the fact that we can compute the day of the week for the 
 <img src="https://github.com/maccergit/Euler/assets/16789458/be57295f-589b-46de-a13d-de82bb96b743" height="400" />
 
 ### 02
-One optimization we can make is to realize that we can use the partition of a "year" to get from 1900 to the current year.  The partitions size will be 365, or 366 on leap years.  Once we at the current year, we can then iterate through the months as before :  
+One optimization we can make is to realize that we can use the partition of a "year" to get from 1900 to the current year.  The partitions size will be 365, or 366 on leap years.  Once we are at the current year, we can then iterate through the months as before :  
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/81d1f2ca-6e70-47f1-9fda-77ebef18a885" height="400" />
 
