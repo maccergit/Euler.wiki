@@ -46,7 +46,7 @@ Returns a dictionary of prime factors for a provided value.  The keys are the pr
 {2: 2, 3: 2, 5: 1}
 ```
 ### utils.factor.gen_divisors(limit)
-Generates all the divisors for a given value (not the prime factors), including 1 and the number itself.  The order is not specified, which allows for the user of a faster algorithm - so it's best to think of it as a set : 
+Generates all the divisors for a given value (not the prime factors), including 1 and the number itself.  The order is not specified, which allows for the use of a faster algorithm - so it's best to think of it as a set : 
 ```python
 >>> {*utils.factor.gen_divisors(120)}
 {1, 2, 3, 4, 5, 6, 40, 8, 10, 12, 15, 20, 120, 24, 60, 30}
