@@ -17,7 +17,7 @@ Another way of finding the divisors is to look at all the combinations of produc
 Even though this is a couple orders of magnitude faster than the initial trial division method, it is still much slower than the optimized trial division approach.  This was a surprise, as usually the approaches that use factoring end up being more efficient than the direct methods.
 ### 01
 #### "What's a few milliseconds among friends?"
-And so we now look at the solutions to be problem.  The direct approach is to iterate over the range of candidates, getting the sum of the divisors (note they need to be "proper divisors", so routines that return the number itself need to remove it from the sum), and then getting the sum of the divisors again to see it the result matches the original number.
+And so we now look at the solutions to be problem.  The direct approach is to iterate over the range of candidates, getting the sum of the divisors (note they need to be "proper divisors", so routines that return the number itself need to remove it from the sum), and then getting the sum of the divisors again to see if the result matches the original number.
 
 For our first try, let's use the non-optimal way of finding divisors.  It works, and even returns the answer in a couple seconds : 
 
