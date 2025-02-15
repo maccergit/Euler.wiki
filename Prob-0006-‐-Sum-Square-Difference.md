@@ -4,13 +4,13 @@ The naive direct approach is super easy in Python.  It's pretty fast, and scales
 <img src="https://github.com/maccergit/Euler/assets/16789458/6540128b-e492-4475-886c-7cdeeed4ae80" height="400" />
 
 ### 02
-We can use closed forms for both sums - the discussion paper on the problem site includes the derivation of the closed form for the sum of the squares, and we get : 
+We can use closed forms for both sums - the discussion paper on the problem site includes the derivation of the closed form for the square of the sum, and we get : 
 
 ```math
 \displaystyle \left(\sum_{i=1}^{limit} i\right)^2 = \left(\frac{limit(limit + 1)}{2}\right)^2
 ```
 
-to get the square of the sum, and we also get : 
+and to get the sum of the squares, we get : 
 
 ```math
 \displaystyle \sum_{i=1}^{limit} i^2 = \frac{limit(limit + 1)(2limit + 1)}{6}
