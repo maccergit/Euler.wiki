@@ -38,7 +38,7 @@ This allows us to iterate only over the range for "a", and then compute "b" and 
 
 Further investigation reveals that not only does this run the original problem in µsec times, but it appears to scale in a linear fashion - so even a limit of 1 million runs in 70 milliseconds.  However, we are still generating triplets that are not Pythagorean triplets, and thus need to test for this.
 ### 04
-What if we could generate all primitive Pythagorean triplets?  Then, we would just need to see which ones have the correct perimeter to get the solution.  A little research revels that there are many ways to generate Pythagorean triplets.  Once way uses "p" and "q", natural numbers that cannot both be odd.  Given this, then : 
+What if we could generate all primitive Pythagorean triplets?  Then, we would just need to see which ones have the correct perimeter to get the solution.  A little research reveals that there are many ways to generate Pythagorean triplets.  Once way uses "p" and "q", natural numbers that cannot both be odd.  Given this, then : 
 
 ```math
 \displaystyle \begin{align}
