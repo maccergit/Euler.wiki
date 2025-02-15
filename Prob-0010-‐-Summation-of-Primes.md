@@ -10,7 +10,7 @@ The previous implementation does a lot of repeated filtering of entries in the s
 <img src="https://github.com/maccergit/Euler/assets/16789458/95ad8731-19d4-4d27-be8c-3ce7e270bd0e" height="400" />
 
 ### 03
-The previous methods accumulate a list of the primes found as the sieve is built, and the sum the items of the list together to produce the result.  However, the sieve itself (as a dict) includes the prime values as the keys of the elements that have not been marked.  A slightly cleaner version of the code avoids using the separate list, and then sums the values of the keys for unmarked elements.  While a bit cleaner, the code appears to run at about the same speed (the slight difference may be within the margin of error - I would need to do many more runs and apply statistical analysis to know if this is the case) : 
+The previous methods accumulate a list of the primes found as the sieve is built, and then sums the items of the list together to produce the result.  However, the sieve itself (as a dict) includes the prime values as the keys of the elements that have not been marked.  A slightly cleaner version of the code avoids using the separate list, and then sums the values of the keys for unmarked elements.  While a bit cleaner, the code appears to run at about the same speed (the slight difference may be within the margin of error - I would need to do many more runs and apply statistical analysis to know if this is the case) : 
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/e185182f-d850-4181-b772-1872835dfc85" height="400" />
 
