@@ -10,7 +10,7 @@ We can use closed forms for both sums - the discussion paper on the problem site
 \displaystyle \left(\sum_{i=1}^{limit} i\right)^2 = \left(\frac{limit(limit + 1)}{2}\right)^2
 ```
 
-and to get the sum of the squares, we get : 
+and for the sum of the squares, we get : 
 
 ```math
 \displaystyle \sum_{i=1}^{limit} i^2 = \frac{limit(limit + 1)(2limit + 1)}{6}
