@@ -4,7 +4,7 @@ The naive direct approach is super easy in Python.  It's pretty fast, and scales
 <img src="https://github.com/maccergit/Euler/assets/16789458/6540128b-e492-4475-886c-7cdeeed4ae80" height="400" />
 
 ### 02
-We can use closed forms for both sums - the discussion paper on the problem site includes the derivation of the closed forms. For the square of the sum, and we get : 
+We can use closed forms for both sums - the discussion paper on the problem site includes the derivation of the closed forms. For the square of the sum, we get : 
 
 ```math
 \displaystyle \left(\sum_{i=1}^{limit} i\right)^2 = \left(\frac{limit(limit + 1)}{2}\right)^2
