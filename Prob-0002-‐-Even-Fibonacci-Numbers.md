@@ -61,7 +61,9 @@ The SymPy library includes a function to compute Fibonacci numbers - so let's se
 ### 06
 Using Google Gemini AI, I was able to prompt it to determine the closed form for the solution.  It would not do it directly - I had to have it combine the formulas for the sum of even fibonacci number to a given index, and then combine it with the formula to determine the approximate index into a single closed form.
 
+```math
 Sum = \frac{\Phi^{3 \left\lfloor \frac{\ln(\text{limit}) + \frac{1}{2}\ln(5)}{3 \ln(\Phi)} \right\rfloor + 2} - \Psi^{3 \left\lfloor \frac{\ln(\text{limit}) + \frac{1}{2}\ln(5)}{3 \ln(\Phi)} \right\rfloor + 2} - \sqrt{5}}{2\sqrt{5}}
+```
 
 NOTES
 
