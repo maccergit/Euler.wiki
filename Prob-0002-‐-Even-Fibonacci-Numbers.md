@@ -65,6 +65,11 @@ Using Google Gemini AI, I was able to prompt it to determine the closed form for
 Sum = \frac{\Phi^{3 \left\lfloor \frac{\ln(\text{limit}) + \frac{1}{2}\ln(5)}{3 \ln(\Phi)} \right\rfloor + 2} - \Psi^{3 \left\lfloor \frac{\ln(\text{limit}) + \frac{1}{2}\ln(5)}{3 \ln(\Phi)} \right\rfloor + 2} - \sqrt{5}}{2\sqrt{5}}
 ```
 
+```math
+\text{limit_val} = \text{limit} \\
+Sum = \frac{\Phi^{3 \left\lfloor \frac{\ln(\text{limit_val}) + \frac{1}{2}\ln(5)}{3 \ln(\Phi)} \right\rfloor + 2} - \Psi^{3 \left\lfloor \frac{\ln(\text{limit_val}) + \frac{1}{2}\ln(5)}{3 \ln(\Phi)} \right\rfloor + 2} - \sqrt{5}}{2\sqrt{5}}
+```
+
 NOTES
 
 If future problems include a need to compute Fibonacci numbers, then the optimized code should be refactored out to the "utils" project.
