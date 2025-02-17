@@ -49,7 +49,7 @@ However, this assumes we know when to stop.  We can check the result to see if w
 
 Even though computing the index is complicated, we only need to do it once, instead of running a comparison on every result to see if we have reached the limit.
 
-While this is a much faster approach to generating a single Fibonacci number, building a sum by traversing the ones we need turns out to be a bit slower due to the extra work done to compute each item in the series.  It would be better to get a closed form for the sum of the elements, but that is beyond me - the best I was able to do was to compute the sum of the numerators, and then finally divide by $\sqrt{5}$ - the goal being to reduce the number of operations done for each element (but see below for an update).  Even pulling as much out of the repeating loop as possible, the end result is still slower than the optimized direct approach.
+While this is a much faster approach to generating a single Fibonacci number, building a sum by traversing the ones we need turns out to be a bit slower due to the extra work done to compute each item in the series.  It would be better to get a closed form for the sum of the elements, but that is beyond me (but see below for an update) - the best I was able to do was to compute the sum of the numerators, and then finally divide by $\sqrt{5}$ - the goal being to reduce the number of operations done for each element.  Even pulling as much out of the repeating loop as possible, the end result is still slower than the optimized direct approach.
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/167aee99-6a7d-4367-9dd5-f781e6051466" height="400" />
 
@@ -59,11 +59,15 @@ The SymPy library includes a function to compute Fibonacci numbers - so let's se
 <img src="https://github.com/maccergit/Euler/assets/16789458/30d650f5-3a16-4c12-a6b6-d75c56a44db7" height="400" />
 
 ### 06
-Using Google Gemini AI, I was able to prompt it to determine the closed form for the solution.  It would not do it directly - I had to have it combine the formulas for the sum of even fibonacci number to a given index, and then combine it with the formula to determine the approximate index into a single closed form.
+Using Google Gemini AI, I was able to prompt it to determine the closed form for the solution.  It would not do it directly - I had to tell it to combine the various formulas, and even then it was not happy about the results until I told it to include the "floor" function. 
 
 ```math
 Sum = \frac{\Phi^{3 \left\lfloor \frac{\ln(\text{limit}) + \frac{1}{2}\ln(5)}{3 \ln(\Phi)} \right\rfloor + 2} - \Psi^{3 \left\lfloor \frac{\ln(\text{limit}) + \frac{1}{2}\ln(5)}{3 \ln(\Phi)} \right\rfloor + 2} - \sqrt{5}}{2\sqrt{5}}
 ```
+
+Refactoring the resulting code to reduce the number of duplicated operations then results in the fastest solution : 
+
+<img src="https://github.com/user-attachments/assets/fca18071-df0b-4881-91f7-c8303f40a998" height="400" />
 
 NOTES
 
