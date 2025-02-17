@@ -64,7 +64,8 @@ Using Google Gemini AI, I was able to prompt it to determine the closed form for
 ```math
 Sum = \frac{\Phi^{3 \left\lfloor \frac{\ln(\text{limit}) + \frac{1}{2}\ln(5)}{3 \ln(\Phi)} \right\rfloor + 2} - \Psi^{3 \left\lfloor \frac{\ln(\text{limit}) + \frac{1}{2}\ln(5)}{3 \ln(\Phi)} \right\rfloor + 2} - \sqrt{5}}{2\sqrt{5}}
 
-\text{limit_val} = \text{limit} \\
+\text{limit_val} = \text{limit}
+
 Sum = \frac{\Phi^{3 \left\lfloor \frac{\ln(\text{limit_val}) + \frac{1}{2}\ln(5)}{3 \ln(\Phi)} \right\rfloor + 2} - \Psi^{3 \left\lfloor \frac{\ln(\text{limit_val}) + \frac{1}{2}\ln(5)}{3 \ln(\Phi)} \right\rfloor + 2} - \sqrt{5}}{2\sqrt{5}}
 ```
 
