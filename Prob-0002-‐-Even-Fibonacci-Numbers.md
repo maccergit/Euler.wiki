@@ -77,6 +77,8 @@ For example, using the limit of 10**17 (note we don't use 1e17 here - that will 
 
 #### 07 decimal.Decimal
 
+One approach to handling floating-point issues is to use the "decimal" package that comes with Python.  While it's convenient and written in "pure python", it does not provide arbitrary precision.  Instead, you tell it the precision you want, and it uses that as its fixed precision.  The default precision is 28 digits, while float has about 16 decimal digits of precision.
+
 #### 08 mpmath
 
 #### 09 gmpy2
