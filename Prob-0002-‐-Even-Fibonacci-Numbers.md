@@ -69,6 +69,8 @@ Refactoring the resulting code to reduce the number of duplicated operations the
 
 <img src="https://github.com/user-attachments/assets/fca18071-df0b-4881-91f7-c8303f40a998" height="400" />
 
+On presenting this solution to several AI engines (Gemini, ChatGPT, CoPilot), they complained that Python's default floating point format will start producing wrong results when the limit gets large (around 14 quadrillion).  This is because the formula raises a floating point value to a large power - and when the floating point precision ends up truncating the value, then an incorrect value is used in the formula.  We will investigate floating point precision errors in a later problem - but it's good to know that the default Python floats are not arbitrary precision.  Python has arbitrary precision float libraries, and some are incredibly fast, so this is an easy problem to solve - but it can be a big surprise when code that was working for smaller numbers suddenly produces an incorrect value.  Often, the value is close - so it's not even obvious the value is wrong, until it's compared with results known to be correct.
+
 NOTES
 
 If future problems include a need to compute Fibonacci numbers, then the optimized code should be refactored out to the "utils" project.
