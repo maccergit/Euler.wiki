@@ -69,12 +69,17 @@ Refactoring the resulting code to reduce the number of duplicated operations the
 
 <img src="https://github.com/user-attachments/assets/fca18071-df0b-4881-91f7-c8303f40a998" height="400" />
 
-[the following was cleaned up by ChatGPT - you can tell, because it has that "ChatGPT tone"]
+### Investigation Into Issues With "float"
 
-When presenting this solution to several AI engines (Gemini, ChatGPT, CoPilot), they complained that Python's default floating point format will start producing incorrect results when the limit gets large (around 14 quadrillion). This is because the formula raises a floating point value to a large power — and when floating point precision truncates that value, the result used in the formula becomes slightly wrong. Python's floats are not arbitrary precision by default. While Python *does* support arbitrary precision arithmetic via libraries, using them is generally slower. This is an easy issue to fix when identified, but can be a big surprise when code that was correct at smaller limits suddenly fails at scale.
+While Python has built-in support for arbitrarily large integers, it uses the normal IEEE-754 floating point standard for floats.  This has limited precision (11 bits in the exponent, 52 bits in the mantissa, and a sign bit - total of 64 bits).  This means that when floats are raised to large powers, or very large float values are needed, problems can occur.  We'll discuss the issue of very large float in a later problem - but the loss of precision when raising float to large powers can become an issue when using Binet's formula.
 
-Often, the incorrect value is *very close* to the correct one — making the bug subtle and hard to spot unless you're comparing against known-good outputs. This kind of behavior is a good reminder to be cautious with floating point math as input sizes grow.
+For example, using the limit of 10**17 (note we don't use 1e17 here - that will be a float, and not an integer), the first approach produces an answer of 49597426547377748, but the closed form approach produces 49597426547377888.  They are close, but not the same.
 
+#### 07 decimal.Decimal
+
+#### 08 mpmath
+
+#### 09 gmpy2
 
 NOTES
 
