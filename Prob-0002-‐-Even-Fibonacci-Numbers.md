@@ -93,7 +93,7 @@ Another high-precision library is "mpmath".  It also uses fixed precision that c
 
 <img src="https://github.com/user-attachments/assets/c1e3bc46-5046-420a-a5f2-96eb92da50d4" height="400" />
 
-This is almost twice as fast as Decimal.  It still has the problem of returning the wrong answer then the limit is $10^{30}$ - but a simple increase of the precision to 100 allows it to return the correct answer, at the cost of a few extra microseconds.  With the limit of $10^{100}$, the integer version returns and exact value of 12065007678944807420403981310014175239608005638595098371630805388439212255831420630608529497465143520, while the mpmath version with 100 digits of precision returns 1.206500767894480742040398131001417523960800563859509837163080538843921225583142063060852949746514355e+100.  However, changing the precision to 200 gives the correct result and adds about 10 microseconds.
+This is almost twice as fast as Decimal.  It still has the problem of returning the wrong answer then the limit is $10^{30}$ - but a simple increase of the precision to 100 allows it to return the correct answer, at the cost of a few extra microseconds.  With the limit of $10^{100}$, the integer version returns an exact value of 12065007678944807420403981310014175239608005638595098371630805388439212255831420630608529497465143520, while the mpmath version with 100 digits of precision returns 1.206500767894480742040398131001417523960800563859509837163080538843921225583142063060852949746514355e+100.  However, changing the precision to 200 gives the correct result and adds about 10 microseconds.
 
 #### 09 gmpy2
 
@@ -105,4 +105,4 @@ NOTES
 
 If future problems include a need to compute Fibonacci numbers, then the optimized code should be refactored out to the "utils" project.
 
-The O(log n) behavior of the iterative approach is nearly horizontally flat for very large limits (such as 10**10000) - so that such limits still produce a result in under a second.  Whereas the closed form approach was very difficult to get right.  While still faster than iterative (mpmath version with precision of 15000 was able to produce result for 10**10000 in 31 msec), it might not be worth the effort unless the limits are staggeringly large.
+The O(log n) behavior of the iterative approach is nearly horizontally flat for very large limits (such as $10^{10000}$) - so that such limits still produce a result in under a second.  Whereas the closed form approach was very difficult to get right.  While still faster than iterative (mpmath version with precision of 15000 was able to produce result for $10^{10000}$ in 31 msec), it might not be worth the effort unless the limits are staggeringly large.
