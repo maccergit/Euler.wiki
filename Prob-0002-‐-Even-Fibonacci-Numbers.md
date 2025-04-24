@@ -73,7 +73,7 @@ Refactoring the resulting code to reduce the number of duplicated operations the
 
 While Python has built-in support for arbitrarily large integers, it uses the normal IEEE-754 floating point standard for floats.  This has limited precision (11 bits in the exponent, 52 bits in the mantissa, and a sign bit - total of 64 bits).  This means that when floats are raised to large powers, or very large float values are needed, problems can occur.  We'll discuss the issue of very large float in a later problem - but the loss of precision when raising float to large powers can become an issue when using Binet's formula.
 
-For example, using the limit of $10^17$ (note we don't use 1e17 here - that will be a float, and not an integer), the first approach produces an answer of 49597426547377748, but the closed form approach produces 49597426547377888.  They are close, but not the same.
+For example, using the limit of "10**17" (note we don't use "1e17" here - that will be a float, and not an integer), the first approach produces an answer of 49597426547377748, but the closed form approach produces 49597426547377888.  They are close, but not the same.
 
 #### 07 decimal.Decimal
 
@@ -81,7 +81,7 @@ One approach to handling floating-point issues is to use the "decimal" package t
 
 It's important to realize that Decimal is not simply an extension of float with more bits.  It's implemented using base-10, and not binary.  Also, it gives great control over how the precision is used.  While calculations can silently truncate if the precision is exceeded, other operations will throw an exception if they require more precision than is available.  Also, "traps" are available to change the behavior of calculations so that they throw exceptions if precision is exceeded, instead of silently returning the wrong result.
 
-For example, changing the closed form to use Decimal allows it to return the correct result when the limit is /(10^17/).  However, while the correct solution for /(10^30/) is 727244555616386341839153320976, the Decimal solution returns 727244555616386341839153296895, because the calculations exceeded the default precision.  Also, to display this result, I had to temporarily increase the precision when calling "quantize()" to round the result, as "quantize()" is one of the operations that will throw an exception if the precision is exceeded.  This also means that if I increase the limit even further (until it exceeds the local precision used for quantize), then an exception will be thrown.  However, using traps can make Decimal very picky, to the point where you spend a lot of time dealing with adjusting significant figures to make the calculations run.
+For example, changing the closed form to use Decimal allows it to return the correct result when the limit is $10^{17}$.  However, while the correct solution for $10^{30}$ is 727244555616386341839153320976, the Decimal solution returns 727244555616386341839153296895, because the calculations exceeded the default precision.  Also, to display this result, I had to temporarily increase the precision when calling "quantize()" to round the result, as "quantize()" is one of the operations that will throw an exception if the precision is exceeded.  This also means that if I increase the limit even further (until it exceeds the local precision used for quantize), then an exception will be thrown.  However, using traps can make Decimal very picky, to the point where you spend a lot of time dealing with adjusting significant figures to make the calculations run.
 
 <img src="https://github.com/user-attachments/assets/40a0b0a4-24d2-48de-b019-e761fb97f4e6" height="400" />
 
@@ -93,7 +93,7 @@ Another high-precision library is "mpmath".  It also uses fixed precision that c
 
 <img src="https://github.com/user-attachments/assets/c1e3bc46-5046-420a-a5f2-96eb92da50d4" height="400" />
 
-This is almost twice as fast as Decimal.  It still has the problem of returning the wrong answer then the limit is /(10^30/) - but a simple increase of the precision to 100 allows it to return the correct answer, at the cost of a few extra microseconds.  With the limit of /(10^100/), the integer version returns and exact value of 12065007678944807420403981310014175239608005638595098371630805388439212255831420630608529497465143520, while the mpmath version with 100 digits of precision returns 1.206500767894480742040398131001417523960800563859509837163080538843921225583142063060852949746514355e+100.  However, changing the precision to 200 gives the correct result and adds about 10 microseconds.
+This is almost twice as fast as Decimal.  It still has the problem of returning the wrong answer then the limit is $10^{30}$ - but a simple increase of the precision to 100 allows it to return the correct answer, at the cost of a few extra microseconds.  With the limit of $10^{100}$, the integer version returns and exact value of 12065007678944807420403981310014175239608005638595098371630805388439212255831420630608529497465143520, while the mpmath version with 100 digits of precision returns 1.206500767894480742040398131001417523960800563859509837163080538843921225583142063060852949746514355e+100.  However, changing the precision to 200 gives the correct result and adds about 10 microseconds.
 
 #### 09 gmpy2
 
