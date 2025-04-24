@@ -93,6 +93,8 @@ Another high-precision library is "mpmath".  It also uses fixed precision that c
 
 <img src="https://github.com/user-attachments/assets/c1e3bc46-5046-420a-a5f2-96eb92da50d4" height="400" />
 
+This is almost twice as fast as Decimal.  It still has the problem of returning the wrong answer then the limit is 10**30 - but a simple increase of the precision to 100 allows it to return the correct answer.
+
 #### 09 gmpy2
 
 NOTES
