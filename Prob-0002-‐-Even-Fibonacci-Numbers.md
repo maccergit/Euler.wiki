@@ -85,7 +85,7 @@ For example, changing the closed form to use Decimal allows it to return the cor
 
 <img src="https://github.com/user-attachments/assets/40a0b0a4-24d2-48de-b019-e761fb97f4e6" height="400" />
 
-This is the slowest version by two orders of magnitude.
+Using the same algorithm, but using Decimal, we turn the fastest version into the slowest - it runs over 100x slower!
 
 #### 08 mpmath
 
