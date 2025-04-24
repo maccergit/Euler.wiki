@@ -91,7 +91,7 @@ Using the same algorithm, but using Decimal, we turn the fastest version into th
 
 Another high-precision library is "mpmath".  It also uses fixed precision that can be configured dynamically, and it's also "pure python.  While it does not come with Python, it is what SymPy uses for floats - so it's worth investigating.  Any features or issues with mpmath will also carry through to SymPy.  Its default precision is 15 decimal digits - so a proper comparison requires setting the precision to 28.  It also tends to not throw exceptions when there is a loss of precision (it behaves more like floats in this regard), and will silently produce wrong values when precision is exceeded.  Converting the Decimal version to use mpmath is simply a case of using a slightly different set of API calls, changing the precision of the global context, and removing the local context.  The resulting code is a little bit cleaner - but does not have the same safety as with Decimal.
 
-<img src="https://github.com/user-attachments/assets/4669f83e-dc27-4450-9352-278f1de26919" height="400" />
+<img src="https://github.com/user-attachments/assets/c1e3bc46-5046-420a-a5f2-96eb92da50d4" height="400" />
 
 #### 09 gmpy2
 
