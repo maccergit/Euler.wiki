@@ -93,9 +93,13 @@ Another high-precision library is "mpmath".  It also uses fixed precision that c
 
 <img src="https://github.com/user-attachments/assets/c1e3bc46-5046-420a-a5f2-96eb92da50d4" height="400" />
 
-This is almost twice as fast as Decimal.  It still has the problem of returning the wrong answer then the limit is 10**30 - but a simple increase of the precision to 100 allows it to return the correct answer.
+This is almost twice as fast as Decimal.  It still has the problem of returning the wrong answer then the limit is 10**30 - but a simple increase of the precision to 100 allows it to return the correct answer, at the cost of a few extra microseconds.  With the limit of 10**100, the integer version returns and exact value of 12065007678944807420403981310014175239608005638595098371630805388439212255831420630608529497465143520, while the mpmath version with 100 digits of precision returns 1.206500767894480742040398131001417523960800563859509837163080538843921225583142063060852949746514355e+100.  However, changing the precision to 200 gives the correct result and adds about 10 microseconds.
 
 #### 09 gmpy2
+
+So you want arbitrary precision floats AND performance?  The "gmpy2" library is a Python wrapper around the GMP (GNU Multiple Precision) library.  GMP is written in C, and is specially coded to leverage hardware optimizations to be very fast.  Like Decimal and mpmath, it uses a fixed precision that is dynamically configurable.  like before, this means converting the code just involves coding to a new set of API calls.  However, while it seems like it's a straightforward conversion to use the gmpy2 API, it insisted on producing results that did not match the other versions.  I know the library works, as I have successfully used it in a later problem - butter some reason, I've had no luck here.
+
+TODO - add tons of diagnostic prints to show intermediate values of all calculations, for both gmpy2 version and mpmath version.  Comparison of values should show where the problem comes in.  Once reduced to a single operation or segment, can then investigate with known inputs in python shell and determine what is going on.
 
 NOTES
 
