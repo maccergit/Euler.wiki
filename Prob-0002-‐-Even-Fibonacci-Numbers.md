@@ -79,6 +79,12 @@ For example, using the limit of 10**17 (note we don't use 1e17 here - that will 
 
 One approach to handling floating-point issues is to use the "decimal" package that comes with Python.  While it's convenient and written in "pure python", it does not provide arbitrary precision.  Instead, you tell it the precision you want, and it uses that as its fixed precision.  The default precision is 28 digits, while float has about 16 decimal digits of precision - but the precision is configurable.
 
+It's important to realize that Decimal is not simply an extension of float with more bits.  It's implemented using base-10, and not binary.  Also, it gives great control over how the precision is used.  While calculations can silently truncate if the precision is exceeded, other operations will throw an exception if they require more precision than is available.  Also, "traps" are available to change the behavior of calculations so that they throw exceptions if precision is exceeded, instead of silently returning the wrong result.
+
+For example, changing the closed form to use Decimal allows it to return the correct result when the limit is 10**17.  However, while the correct solution for 10**30 is 727244555616386341839153320976, the Decimal solution returns 727244555616386341839153296895, because the calculations exceeded the default precision.  Also, to display this result, I had to temporarily increase the precision when calling "quantize()" to round the result, as "quantize()" is one of the operations that will throw an exception if the precision is exceeded.  This also means that if I increase the limit even further (until it exceeds the local precision used for quantize), then an exception will be thrown.  However, using traps can make Decimal very picky, to the point where you spend a lot of time dealing with adjusting significant figures to make the calculations run.
+
+<img src="https://github.com/user-attachments/assets/40a0b0a4-24d2-48de-b019-e761fb97f4e6" height="400" />
+
 #### 08 mpmath
 
 #### 09 gmpy2
