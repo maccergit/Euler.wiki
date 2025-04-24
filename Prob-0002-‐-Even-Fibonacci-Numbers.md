@@ -104,3 +104,5 @@ TODO - add tons of diagnostic prints to show intermediate values of all calculat
 NOTES
 
 If future problems include a need to compute Fibonacci numbers, then the optimized code should be refactored out to the "utils" project.
+
+The O(log n) behavior of the iterative approach is nearly horizontally flat for very large limits (such as 10**10000) - so that such limits still produce a result in under a second.  Whereas the closed form approach was very difficult to get right.  While still faster than iterative (mpmath version with precision of 15000 was able to produce result for 10**10000 in 31 msec), it might not be worth the effort unless the limits are staggeringly large.
