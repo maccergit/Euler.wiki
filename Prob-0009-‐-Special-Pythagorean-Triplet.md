@@ -6,7 +6,7 @@ For the direct approach, we can still do some optimizations.
 ```math
 \displaystyle \begin{align}
   c &< a + b \tag{1} \\
-  limit - a - b &< a + b, \text{ (add $$a$$ and $$b$$ to each side)} \tag{2} \\
+  limit - a - b &< a + b, \text{ (add a and b to each side)} \tag{2} \\
   limit &< 2a + 2b \tag{3} \\
   \frac{limit}{2} &< a + b \tag{4}
 \end{align}
