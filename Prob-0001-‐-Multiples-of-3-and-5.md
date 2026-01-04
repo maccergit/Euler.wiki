@@ -38,7 +38,7 @@ But how to make this work for every nth integer?  A little observation shows the
 and the first few elements are what we want - but it goes beyond the provided limit.  However, if we truncate the series to only have "limit // n" elements (where "//" is "floor division"), then we get the values we want, and we do this for 3, 5, and 15 : 
 
 ```math
-\frac{(limit // n)^2(limit // n + 1)}{2} \implies \frac{(limit // 3)^2(limit // 3 + 1)}{2} + \frac{(limit // 5)^2(limit // 5 + 1)}{2} - \frac{(limit // 15)^2(limit //15 + 1)}{2}
+\frac{n(limit // n)(limit // n + 1)}{2} \implies \frac{3(limit // 3)(limit // 3 + 1)}{2} + \frac{5(limit // 5)(limit // 5 + 1)}{2} - \frac{15(limit // 15)(limit //15 + 1)}{2}
 ```
 
 This results in sub-microsecond execution times (!), so we can benchmark these by running them 1 million times each.  These also appear to grow in scale as the limit increases, and extending the graph out to 10 billion increased to just over 1 microsecond.  I believe Python's support for unlimited size numbers is what caused the scale to increase, but it's a very small increase.  Deeper investigation reveals for most purposes, it's a fixed time of around 1 µsec - but at sub-µsec resolution, the signal is noisy.
