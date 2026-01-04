@@ -103,6 +103,10 @@ In the end, we see similar functionality as before - but more than 3x as fast:
 
 <img src="https://github.com/user-attachments/assets/89fc31f5-65dc-4900-81fc-ce99f62cb13a" height="400" />
 
+TODO
+
+- Matrix exponentiation approach.  Include optimization of matrix exponentiation by using successive squares of the matrix.
+- Discuss eigenvectors and eigenvalues, characteristics equations, determinants, and how when these are applied to matrix form, we get Binet's formula.
 
 NOTES
 
