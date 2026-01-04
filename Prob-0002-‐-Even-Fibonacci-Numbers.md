@@ -99,7 +99,7 @@ This is almost twice as fast as Decimal.  It still has the problem of returning 
 
 So you want arbitrary precision floats AND performance?  The "gmpy2" library is a Python wrapper around the GMP (GNU Multiple Precision) library.  GMP is written in C, and is specially coded to leverage hardware optimizations to be very fast.  Like Decimal and mpmath, it uses a fixed precision that is dynamically configurable.  Like before, this means converting the code just involves coding to a new set of API calls.  Other items to note are that it sets precision in "bits", not "digits" - and it's important to wrap constants with multiple-precision float types to make sure everything is done using the full precision of the library (this trick was suggested by the AI).
 
-In the end, we see similar functionality as before - but about 3x as fast:
+In the end, we see similar functionality as before - but more than 3x as fast:
 
 <img src="https://github.com/user-attachments/assets/89fc31f5-65dc-4900-81fc-ce99f62cb13a" height="400" />
 
