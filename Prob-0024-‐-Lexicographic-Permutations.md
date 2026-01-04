@@ -19,7 +19,7 @@ The itertools library has a function to compute permutations, and this optimized
 <img src="https://github.com/maccergit/Euler/assets/16789458/5ede48f8-8656-4e90-9d81-2f8090909ef6" height="400" />
 
 ### 04
-A bit of research into permutations leads to the use of the [factoradic](https://en.wikipedia.org/wiki/Factorial_number_system)to generate permutations, and it allows us to generate a specific permutation without computing all the permutations before it.  While complicated, it is several orders of magnitude faster than generating all of the permutations (note that these times are in µsec, not seconds) : 
+A bit of research into permutations leads to the use of the [factoradic](https://en.wikipedia.org/wiki/Factorial_number_system) to generate permutations, and it allows us to generate a specific permutation without computing all the permutations before it.  While complicated, it is several orders of magnitude faster than generating all of the permutations (note that these times are in µsec, not seconds) : 
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/2f67a7f5-626f-4286-a087-391da65b27f7" height="400" />
 
