@@ -54,7 +54,7 @@ Generates all the divisors for a given value (not the prime factors), including 
 ### utils.factor.sumDivisors(limit)
 Returns the sum of the divisors for a given value.  This is basically the same as : 
 ```python
-sum{gen_divisors(limit))
+sum(gen_divisors(limit))
 ```
 but uses a much faster algorithm.
 ### utils.fastfactor.*
