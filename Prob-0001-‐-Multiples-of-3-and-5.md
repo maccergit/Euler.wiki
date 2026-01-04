@@ -1,7 +1,7 @@
 This is the first step in a very long journey and is pretty easy - it provides small taste of what is to come.
 
 ### 01
-Simply loop through the numbers 1..limit, capture those that are divisible by 3 or 5, and sum them up.
+Simply loop through the numbers 1..limit, capture those that are divisible by 3 or 5, and sum them up.  Note that the problem says "less than", so the limit is open on the right side - since we are using integers, we simply subtract one from the limit in the problem, and use that as the limit in the solutions below.
 
 Python's modulo operator and generator comprehension syntax make this super easy, and we don't care if the numbers get large in Python - it has built in automatic support for large numbers.  This is almost too easy in Python...
 
