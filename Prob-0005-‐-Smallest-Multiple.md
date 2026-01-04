@@ -43,7 +43,7 @@ Returning to factoring to find the LCM, but using the fastest factoring we have 
 <img src="https://github.com/maccergit/Euler/assets/16789458/505d63e7-84e6-4117-b6f2-429b494aa9e6" height="400" />
 
 ### 08
-Some research reveals that another way to find the LCM is to use the "greatest common divisor" (GCD) : 
+Some research reveals that another way to find the LCM is to use the [greatest common divisor](https://en.wikipedia.org/wiki/Greatest_common_divisor) (GCD) : 
 
 ```math
 \displaystyle lcd(a,b) = \frac{ab}{gcd(a,b)}
