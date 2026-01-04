@@ -70,7 +70,7 @@ The large spike in the middle results in a graph scale that hides the difference
 
 TODO : The discussion page for the problem carries this further - I have yet to implement these extended approaches.
 ### 06
-Being a set of equations and constants over the set of integers, this problem is a "Diophantine equation".  Exploring this can be a bit of a black hole and rapidly gets into advanced math.  However, SymPy includes the ability to solve Diophantine equations, so let's give this a try.  Working interactively on the Python command line with a trivial case of ${a, b, c} = {3, 4, 5}$, we know the perimeter is 12 : 
+Being a set of equations and constants over the set of integers, this problem is a [Diophantine equation](https://en.wikipedia.org/wiki/Diophantine_equation).  Exploring this can be a bit of a black hole and rapidly gets into advanced math.  However, SymPy includes the ability to solve Diophantine equations, so let's give this a try.  Working interactively on the Python command line with a trivial case of ${a, b, c} = {3, 4, 5}$, we know the perimeter is 12 : 
 
 ```python
 >>> from sympy.solvers.diophantine import diophantine
