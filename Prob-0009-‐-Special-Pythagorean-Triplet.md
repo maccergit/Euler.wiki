@@ -12,7 +12,7 @@ For the direct approach, we can still do some optimizations.
 \end{align}
 ```
 
-We also know that $a < b < c$, as none of the sides can be equal - if $a = b$, and they are integers, then $c$ will be irrational, and thus a non-integer.
+We also know that $a < b < c$, as none of the sides can be equal - if $a = b$, and they are integers, then $c$ will be irrational (because square root of 2 is irrational, and multiplying by an integer will also be irrational), and thus a non-integer.
 
 We can then let the longest side "c" range in the integer values from $\frac{limit}{3}..limit$, and then let the next longest side "b" range in the integer values from $\frac{limit - c}{2}..(limit - c)$.  Given two sides, we automatically know the third, and thus have a trial triplet - but it may not be a Pythagorean triplet, so we then test to see if $a^2 + b^2 = c^2$ - once we have one, we can stop : 
 
