@@ -4,7 +4,7 @@ A direct approach in Python is to store the data as a list of lists.  Since list
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/ac43836c-ff64-40b2-b18d-a81fc6ea2cce" height="400" />
 
-The curve is interesting.  Apparently, short lists are fast enough that the other logic is dominated by the fast list processing.  As the lists get larger, performance degrades as we travers the lists.  Then, as the lists get even larger, there are fewer and fewer of them to process (because we don't go beyond the edges of the array), and this overwhelms the extra processing of the larger lists.
+The curve is interesting.  Apparently, short lists are fast enough that the other logic is dominated by the fast list processing.  As the lists get larger, performance degrades as we traverse the lists.  Then, as the lists get even larger, there are fewer and fewer of them to process (because we don't go beyond the edges of the array), and this overwhelms the extra processing of the larger lists.
 ### 02
 Since this the data is a large numeric array, it would seem to be a good candidate for NumPy, which provides special support for array processing.  However, experience has shown that without taking advantage of the vectorization provided by NumPy, simply replacing Python lists with NumPy arrays will actually decrease performance - any performance improvement is offset by the overhead of using NumPy.  This is shown here, where the list of lists is replaced with a NumPy array, but only the minimum changes to the code to use NumPy have been made.  Note the use of the same "list of lists" indexing into the NumPy array, as if it were still a list of lists : 
 
