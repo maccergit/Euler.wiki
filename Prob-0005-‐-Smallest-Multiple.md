@@ -21,7 +21,7 @@ A more efficient approach is to factor the numbers 1..limit, and then use these 
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/b162f68d-08b7-46c7-8c84-69d3b95e6931" height="400" />
 
-This allows us to scale to much large limits : 
+This allows us to scale to much larger limits : 
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/a1d08aec-bf8b-4376-8556-94d9216644ef" height="400" />
 
