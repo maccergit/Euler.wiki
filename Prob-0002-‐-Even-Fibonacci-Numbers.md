@@ -101,7 +101,8 @@ So you want arbitrary precision floats AND performance?  The "gmpy2" library is 
 
 In the end, we see similar functionality as before - but about twice as fast:
 
-<img src="https://github.com/user-attachments/assets/29b1a9f1-73c0-4a00-9b3e-b68d172167f3" height="400" />
+<img src="https://github.com/user-attachments/assets/89fc31f5-65dc-4900-81fc-ce99f62cb13a" height="400" />
+
 
 NOTES
 
