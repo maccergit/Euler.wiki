@@ -51,7 +51,7 @@ Some research reveals that another way to find the LCM is to use the [greatest c
 
 This works because the GCD is the product of the common set of prime factors in both arguments.  The product of both arguments provides two copies of the factors in the GCD, along with one copy each of the prime factor unique to each argument.  Dividing by the GCD cancels out one of the copies of the GCD in the numerator, leaving the product of the GCD and the unique prime factor for each argument - which is the LCM.  This turns the problem into how to find the GCD, which is another well studied problem.
 
-One of the earliest computational algorithms was recorded by Euclid at ~300BC and is called "Euclid's Method", although it's believed the algorithm was well known before that time.  This algorithm is the center of many areas of mathematics, and the original version has been improved upon - the improved version using modulo arithmetic is the version shown here : 
+One of the earliest computational algorithms was recorded by Euclid at ~300BC and is called [Euclid's Method](https://en.wikipedia.org/wiki/Euclidean_algorithm), although it's believed the algorithm was well known before that time.  This algorithm is the center of many areas of mathematics, and the original version has been improved upon - the improved version using modulo arithmetic is the version shown here : 
 
 ```math
 \displaystyle gcd(a,b) = \begin{dcases}
