@@ -58,11 +58,21 @@ The SymPy library includes a function to compute Fibonacci numbers - so let's se
 
 <img src="https://github.com/maccergit/Euler/assets/16789458/30d650f5-3a16-4c12-a6b6-d75c56a44db7" height="400" />
 
+Update : AI analysis says the "symbolic math" theory is mostly wrong.  When called with a concrete integer, `sympy.fibonacci(n)` computes numerically using the fast-doubling identities ($F_{2k} = F_k(2F_{k+1} - F_k)$ and $F_{2k+1} = F_k^2 + F_{k+1}^2$) - that's $O(\log n)$ big-integer multiplications to produce a single $F_n$, a genuinely fast numeric algorithm.  The real slowdown comes from three other sources :
+
+1. **SymPy framework overhead.**  `fibonacci` is a subclass of `sympy.Function`, so every invocation passes through `Function.__new__`, which sympifies the argument, canonicalizes it, checks an internal cache, dispatches to `eval`, and wraps the result as a `sympy.Integer` - tens of microseconds of pure-Python dispatch before any arithmetic happens.  This *is* related to it being a symbolic-math library, but indirectly : the framework is designed to handle general symbolic expressions, so concrete integers pay the same dispatch cost as an expression tree would.
+
+2. **No state reuse between calls** (the biggest factor).  Versions 01 - 03 carry two variables across iterations and do a single addition per step.  Version 05 calls `fibonacci(3)`, then `fibonacci(6)`, then `fibonacci(9)`, and each call starts from scratch and fast-doubles its way up - redoing all the work the previous call already did.  The iterative versions have $O(k)$ total work to reach the first $k$ even terms; version 05 has roughly $O(k \log k)$ big-integer multiplications, on operands that grow with every step.
+
+3. **`sympy.Integer` arithmetic.**  The returned values are `sympy.Integer`, not Python `int`, so even a comparison like `f < limit` goes through `Integer.__lt__` and sympifies `limit` - a small per-operation overhead that adds up across the loop.
+
+The more accurate framing is that SymPy's `Function` dispatch makes every call expensive, and calling `fibonacci(n)` repeatedly for $n = 3, 6, 9, \ldots$ throws away the state reuse that makes the iterative approach cheap.  Libraries built for symbolic manipulation pay a real cost even on purely numeric inputs - a pattern worth remembering when `sympy.isprime`, `sympy.factorint`, and friends show up in later problems.
+
 ### 06
 Using Google Gemini AI, I was able to prompt it to determine the closed form for the solution.  It would not do it directly - I had to tell it to combine the various formulas, and even then it was not happy about the results until I told it to include the "floor" function. 
 
 ```math
-Sum = \frac{\Phi^{3 \left\lfloor \frac{\ln(\text{limit}) + \frac{1}{2}\ln(5)}{3 \ln(\Phi)} \right\rfloor + 2} - \Psi^{3 \left\lfloor \frac{\ln(\text{limit}) + \frac{1}{2}\ln(5)}{3 \ln(\Phi)} \right\rfloor + 2} - \sqrt{5}}{2\sqrt{5}}
+Sum = \frac{\phi^{3 \left\lfloor \frac{\ln(\text{limit}) + \frac{1}{2}\ln(5)}{3 \ln(\phi)} \right\rfloor + 2} - \psi^{3 \left\lfloor \frac{\ln(\text{limit}) + \frac{1}{2}\ln(5)}{3 \ln(\phi)} \right\rfloor + 2} - \sqrt{5}}{2\sqrt{5}}
 ```
 
 Refactoring the resulting code to reduce the number of duplicated operations then results in the fastest solution : 
@@ -103,10 +113,131 @@ In the end, we see similar functionality as before - but more than 3x as fast:
 
 <img src="https://github.com/user-attachments/assets/89fc31f5-65dc-4900-81fc-ce99f62cb13a" height="400" />
 
-TODO
+### 10
 
-- Matrix exponentiation approach.  Include optimization of matrix exponentiation by using successive squares of the matrix.
-- Discuss eigenvectors and eigenvalues, characteristics equations, determinants, and how when these are applied to matrix form, we get Binet's formula.
+My initial research into Fibonacci solutions did not turn up this approach - it was only after the AI asked "have you tried matrix exponentiation?" that this line of investigation opened up.  Although the technique turns out to be well-known textbook material once you know to look for it, it's a good example of the AI surfacing an entire direction I would not have found on my own.
+
+It's well known that linear recurrence sequences can be represented using a matrix and repeated multiplication.  The matrix is constructed so that each multiplication shifts the current term down into the "previous" slot of a state vector, and uses the recurrence to compute the new term into the top slot — so the state vector always carries the most recent $k$ terms, with the newest on top.  This matrix is called the **companion matrix** of the recurrence.
+
+For Fibonacci, the companion matrix is :
+
+```math
+Q = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix}
+```
+
+and the update step is :
+
+```math
+\begin{bmatrix} F(n+1) \\ F(n) \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} F(n) \\ F(n-1) \end{bmatrix}
+```
+
+The top row computes $F(n+1) = 1 \cdot F(n) + 1 \cdot F(n-1)$ — the recurrence itself — and the bottom row just carries $F(n)$ down to the "previous" slot for the next step.  Starting from $[F(1), F(0)] = [1, 0]$ and applying $Q$ repeatedly walks us along the Fibonacci sequence one term at a time.  Since each step uses the same $Q$, after $n$ applications we have :
+
+```math
+\begin{bmatrix} F(n+1) \\ F(n) \end{bmatrix} = Q^n \begin{bmatrix} 1 \\ 0 \end{bmatrix}
+```
+
+Computing the Fibonacci sequence has become matrix exponentiation.  And it turns out $Q^n$ itself has a very clean form — its entries *are* Fibonacci numbers :
+
+```math
+Q^1 = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix} \quad Q^2 = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix} \quad Q^3 = \begin{bmatrix} 3 & 2 \\ 2 & 1 \end{bmatrix} \quad Q^4 = \begin{bmatrix} 5 & 3 \\ 3 & 2 \end{bmatrix} \quad Q^5 = \begin{bmatrix} 8 & 5 \\ 5 & 3 \end{bmatrix}
+```
+
+In general :
+
+```math
+Q^n = \begin{bmatrix} F(n+1) & F(n) \\ F(n) & F(n-1) \end{bmatrix}
+```
+
+so $F(n)$ can be read directly off the top-right (or bottom-left) entry of $Q^n$.
+
+#### Fast exponentiation
+
+Once we have $Q^n$ as the goal, computing it naively takes $n-1$ matrix multiplications — no better than the iterative approach.  However, it has been known since ancient times that there is a much faster way to compute powers : **exponentiation by squaring**.
+
+The idea is that instead of computing $x^n$ as $x \cdot x \cdot x \cdots x$ with $n-1$ multiplications, we use $x^{2k} = (x^k)^2$ to repeatedly square.  For example, to compute $3^{13}$ :
+
+```
+13 in binary = 1101 = 8 + 4 + 1
+
+3^1  = 3                   (given)
+3^2  = 3 * 3     =    9    (square the previous)
+3^4  = 9 * 9     =   81    (square the previous)
+3^8  = 81 * 81   = 6561    (square the previous)
+
+3^13 = 3^8 * 3^4 * 3^1 = 6561 * 81 * 3 = 1,594,323
+```
+
+That is 3 squarings plus 2 multiplications to combine the pieces — 5 operations instead of the 12 multiplications the naive approach would need.  The binary representation of the exponent tells us exactly which precomputed powers to combine : a 1 in bit position $k$ means we include $x^{2^k}$ in the product.  The savings grow very quickly as $n$ grows — computing $3^{1000000}$ this way takes about 20 squarings plus up to 20 multiplications (roughly 40 ops total), instead of a million.
+
+Exponentiation by squaring works for anything with an associative multiplication : integers, floats, polynomials, modular residues (this is the core of RSA), and — crucially for us — matrices.
+
+#### Combining them
+
+Matrix multiplication is associative, so exponentiation by squaring applies directly to $Q$.  To compute $Q^n$, we repeatedly square to build up $Q^1, Q^2, Q^4, Q^8, \ldots, Q^{2^k}$, and then multiply the appropriate pieces together based on the binary representation of $n$.
+
+The number of matrix multiplications is $O(\log n)$ — roughly the number of bits in $n$.  Each 2×2 matrix multiplication is a fixed number of integer operations (8 multiplications and 4 additions in the general case, though the symmetric structure of $Q^n$ allows a version that tracks only two independent values and saves a few ops).  So the overall algorithm performs $O(\log n)$ integer multiplications, working on integers that grow with $n$ — but that growth is something we pay for no matter which approach we use, since $F(n)$ has roughly $0.209 \cdot n$ decimal digits.
+
+The observation that lets us skip computing a sum at all is that $F(3) + F(6) + F(9) + \ldots + F(3k) = \frac{F(3k+2) - 1}{2}$ — a standard Fibonacci identity.  So the entire "sum of even Fibonacci numbers up to the limit" reduces to : find the largest $k$ such that $F(3k) \le \text{limit}$, compute $F(3k+2)$ via matrix exponentiation, subtract 1, and divide by 2.  Since the quotient is always exact (the numerator is always even), this stays in pure Python `int` arithmetic throughout — no float, no `Decimal`, no `mpmath`, no precision knobs.
+
+Benchmarks at the problem's scale (same machine, run in a single session for a fair comparison) :
+
+```
+Version   limit=100    limit=4,000,000   Notes
+01        1.21 µs      3.09 µs           brute-force generator + filter
+02        0.65 µs      1.48 µs           skip-by-3 generator
+03        0.58 µs      1.29 µs           E_n = 4 E_{n-1} + E_{n-2}
+04        1.39 µs      2.51 µs           Binet (float), sum each 3rd term
+06        0.58 µs      0.58 µs           closed-form sum (float)
+10        3.52 µs      4.71 µs           matrix exp + exp-by-squaring (int)
+```
+
+So at the problem's scale, matrix exponentiation is *fast, but not fastest*.  Version 06's closed-form-of-the-sum wins - it's evaluating a single algebraic expression in C-backed float math, while version 10 is doing ~10 Python-level 2×2 matrix multiplies (~80 integer multiplies + tuple allocations).  Python's per-operation overhead dominates the $O(\log n)$ advantage at limits this small.
+
+The story changes dramatically at very large limits :
+
+```
+Limit         03 iterative    10 matrix-exp    ratio
+10^100        29.8 µs         11.8 µs          2.5x
+10^1000       470.7 µs        51.1 µs          9.2x
+10^10000      28,741 µs       2,502 µs         11.5x
+```
+
+Past roughly $10^{100}$, the $O(\log n)$ character of matrix exponentiation takes over.  And unlike versions 04, 06, 07, 08, and 09, version 10 is exact at every limit - there is nothing to tune, no precision to configure, no silent-wrong-answer surprise.  The assertions for $10^{17}$, $10^{30}$, and $10^{100}$ all pass without any setup.
+
+So the real case for this approach is not "faster than 06" - at the problem's scale, it isn't.  The case is :
+
+1. **Correct at any scale, without configuration.**  No precision knobs to set, no silent wrong answers.
+2. **$O(\log n)$ scaling.**  Handles limits that make iterative approaches impractical.
+3. **Pure integer arithmetic.**  Composes cleanly with Python's unbounded-integer support - no "how much precision do I need?" question ever has to be asked.
+
+<img src="images/prob0002-10.png" height="400" />
+
+### 11
+
+Optimize the matrix-exponentiation approach by observing that $Q^n$ is symmetric : its top-right and bottom-left entries are always equal (both are $F(n)$), and the matrix has only two independent values.  This means a 2×2 matrix multiply can be rewritten to track only two numbers rather than four, which removes half the multiplies, all of the tuple allocations, and most of the per-step Python overhead.  The algorithmic shape stays identical - it's still exponentiation-by-squaring, still $O(\log n)$ - only the constant factor shrinks.
+
+_TODO : implementation that tracks $(F(n+1), F(n))$ with a doubling identity for the squaring step, benchmark, comparison with section 10, graph, analysis._
+
+### 12
+
+Re-implement the matrix exponentiation approach using `numpy`.  This is the first problem in the series to introduce `numpy`, so the section will include a short preface : what `numpy` is (a C-backed library for array and matrix operations, the workhorse of scientific computing in Python), when its vectorized operations pay off, and what trade-offs it carries (fixed-width numeric dtypes, overhead per call, no native big-integer support).  We'll then compare the `numpy` version against the roll-our-own versions from sections 10 and 11, which will let us see whether the C-backed matrix multiply beats pure-Python implementations at these sizes — or whether Python's native big-integer arithmetic keeps us ahead (similar dynamic to the SymPy result in section 05).
+
+_TODO : preface, numpy implementation, benchmark, comparison with sections 10 and 11, graph, analysis._
+
+### 13
+
+Derive Binet's formula from the matrix form.  This closes the loop between section 04 (where Binet's formula appeared as a separate closed-form construction) and section 10 (where matrix exponentiation gave an $O(\log n)$ iterative algorithm).  The bridge is **diagonalization** : finding the eigenvalues and eigenvectors of $Q$, writing $Q = P D P^{-1}$ where $D$ is diagonal, and observing that $Q^n = P D^n P^{-1}$ — and raising a diagonal matrix to a power is trivial (just raise each diagonal entry).
+
+The characteristic equation of $Q$ is $\lambda^2 - \lambda - 1 = 0$ — which *is* the Fibonacci recurrence with $\lambda^n$ substituted in.  Its roots are $\varphi$ and $\psi$, the same constants that appeared in Binet's formula.  Reading off the top-right entry of $Q^n$ after diagonalization produces Binet's formula directly :
+
+```math
+F(n) = \frac{\varphi^n - \psi^n}{\sqrt{5}}
+```
+
+So the matrix-exponentiation approach and Binet's closed form aren't two different techniques — they're the same underlying structure viewed through two lenses (iteration vs. diagonalization).  The section will walk through finding eigenvalues via the characteristic polynomial, the connection between the characteristic polynomial and the recurrence itself, and the diagonalization step in enough detail that the derivation is followable without a prior linear-algebra course.
+
+_TODO : eigenvalue / eigenvector derivation, diagonalization of $Q$, derivation of Binet's formula, discussion of the Cassini identity as a side benefit of $\det(Q^n) = (-1)^n$._
 
 NOTES
 
