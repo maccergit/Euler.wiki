@@ -215,9 +215,48 @@ So the real case for this approach is not "faster than 06" - at the problem's sc
 
 ### 11
 
-Optimize the matrix-exponentiation approach by observing that $Q^n$ is symmetric : its top-right and bottom-left entries are always equal (both are $F(n)$), and the matrix has only two independent values.  This means a 2×2 matrix multiply can be rewritten to track only two numbers rather than four, which removes half the multiplies, all of the tuple allocations, and most of the per-step Python overhead.  The algorithmic shape stays identical - it's still exponentiation-by-squaring, still $O(\log n)$ - only the constant factor shrinks.
+Also AI-driven : while discussing section 10's implementation, the AI pointed out that $Q^n$ is symmetric - the top-right and bottom-left entries are always equal (both are $F(n)$) - and suggested rewriting the 2×2 matrix multiply to track only the two independent values.  Like section 10, this is textbook material once you know to look (the resulting formulas are the standard "Fibonacci fast doubling identities"), but was not something I had on my radar until the AI surfaced it.
 
-_TODO : implementation that tracks $(F(n+1), F(n))$ with a doubling identity for the squaring step, benchmark, comparison with section 10, graph, analysis._
+Concretely : the optimization replaces the matrix multiply (8 integer multiplies + 4 additions + tuple construction per step) with three multiplies and a few additions, no allocations.  The algorithmic shape stays identical - it's still exponentiation-by-squaring, still $O(\log n)$ - only the constant factor shrinks.
+
+Expanding $Q^{2k} = (Q^k)^2$ term-by-term and simplifying using the symmetry gives the standard **Fibonacci doubling identities** :
+
+```math
+F(2k) = F(k) \cdot (2 F(k+1) - F(k))
+```
+
+```math
+F(2k+1) = F(k)^2 + F(k+1)^2
+```
+
+The implementation walks the bits of $n$ from high to low, carrying a pair $(a, b) = (F(m), F(m+1))$ where $m$ is the integer formed by the bits seen so far.  For each new bit, both $F(2m)$ and $F(2m+1)$ are computed from $(a, b)$ using the identities above, then the new bit decides whether the state becomes $(F(2m), F(2m+1))$ (bit 0) or $(F(2m+1), F(2m+2))$ (bit 1).  The loop runs $O(\log n)$ times — same as matrix exponentiation — but each iteration does far less work.
+
+At the problem's scale (same machine, same session, 100k iterations) :
+
+```
+Version   limit=100    limit=4,000,000   Notes
+03        0.59 µs      1.28 µs           E_n = 4 E_{n-1} + E_{n-2}  (iterative)
+06        0.61 µs      0.58 µs           closed-form sum (float)
+10        3.48 µs      4.57 µs           2x2 matrix exp (int)
+11        0.83 µs      1.10 µs           two-value fast doubling (int)
+```
+
+11 is now in the same league as 03 and 06 - only about 2x slower than the closed-form 06, and actually *faster than* the iterative 03.  The ~4x speedup over 10 matches the expected reduction in constant factor (fewer multiplies, no tuple allocations).
+
+At very large limits :
+
+```
+Limit         03            10            11            11 vs 03      11 vs 10
+10^100        26.5 µs       18.5 µs       2.5 µs        11x faster    7x faster
+10^1000       467 µs        65 µs         15 µs         31x faster    4x faster
+10^10000      28,327 µs     2,684 µs      571 µs        50x faster    5x faster
+```
+
+At $10^{10000}$, 11 is 50x faster than iterative 03 and 5x faster than 10.  It retains all of 10's advantages - pure integer arithmetic, exact at every limit, no precision tuning - and now beats every other version past roughly $10^{17}$ (the point where float-based closed forms start silently returning wrong answers).
+
+The takeaway : for limits inside what float can handle, version 06's single-expression closed form is still unbeatable.  For anything past that - and especially for truly large limits like $10^{1000}$ or $10^{10000}$ - version 11 is the right tool.  It's the first version that is *both* asymptotically optimal ($O(\log n)$) *and* has a small enough constant factor to be competitive at the problem's 4-million scale.
+
+<img src="images/prob0002-11.png" height="400" />
 
 ### 12
 
