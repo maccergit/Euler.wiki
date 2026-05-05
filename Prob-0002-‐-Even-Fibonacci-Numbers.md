@@ -260,9 +260,115 @@ The takeaway : for limits inside what float can handle, version 06's single-expr
 
 ### 12
 
-Re-implement the matrix exponentiation approach using `numpy`.  This is the first problem in the series to introduce `numpy`, so the section will include a short preface : what `numpy` is (a C-backed library for array and matrix operations, the workhorse of scientific computing in Python), when its vectorized operations pay off, and what trade-offs it carries (fixed-width numeric dtypes, overhead per call, no native big-integer support).  We'll then compare the `numpy` version against the roll-our-own versions from sections 10 and 11, which will let us see whether the C-backed matrix multiply beats pure-Python implementations at these sizes — or whether Python's native big-integer arithmetic keeps us ahead (similar dynamic to the SymPy result in section 05).
+Since we are working with arrays, you might ask if Python has its own library for array handling code - and it does : `numpy`.  `numpy` is a C-backed library for numeric array and matrix operations, often 100x faster than pure Python on large, vectorizable operations.  On hearing that, you might expect using `numpy` for a matrix-based problem to be a quick win - and if you picked the right problem, it could be.  Just not here, as we will see.
 
-_TODO : preface, numpy implementation, benchmark, comparison with sections 10 and 11, graph, analysis._
+The real reason to reach for `numpy` in this section is not performance - it's **readability**.  Python 3.5 added the `@` operator for matrix multiplication (distinct from `*`, which stays element-wise) so libraries like `numpy` could provide natural matrix math syntax.  With `numpy`, `Q @ B` reads like "Q times B" and means exactly that, and `np.array([[1, 1], [1, 0]])` gives us a matrix-shaped object that works with it.  We get the native vocabulary of matrix math in Python, and as a bonus `numpy` also ships a `matrix_power(M, n)` helper that does the exponentiation-by-squaring for us.
+
+To explore this, we'll write four variants covering a 2×2 design : **roll-our-own exp-by-squaring vs. library `matrix_power`**, crossed with **fixed-width `int64` dtype vs. arbitrary-precision `object` dtype**.  Each covers one combination, all four land in the same "slower than 10 and 11" ballpark, and together they illustrate the limits of reaching for `numpy` on problems it wasn't built for.
+
+#### 12a - roll-our-own, int64
+
+Port the exp-by-squaring skeleton from section 10 to use `numpy` arrays with the `@` operator.  Pin the dtype to `int64` explicitly - `numpy`'s default integer dtype is platform-dependent (`int64` on 64-bit Linux / macOS, `int32` on 64-bit Windows), and we want consistent behavior across machines.
+
+```python
+Q = np.array([[1, 1], [1, 0]], dtype = np.int64)
+I = np.eye(2, dtype = np.int64)
+
+def mat_pow(M, n):
+    result = I
+    base = M
+    while n > 0:
+        if n & 1:
+            result = result @ base
+        n >>= 1
+        if n > 0:
+            base = base @ base
+    return result
+```
+
+The code reads more naturally than section 10's hand-rolled `mat_mul`, but the performance disappoints : 9.6 µs at the problem's limit, roughly 2x slower than section 10 (4.8 µs) and ~9x slower than section 11 (1.06 µs).  The reason is that `numpy`'s per-call dispatch overhead dominates on 2×2 arrays.  Each `A @ B` call costs ~1 µs regardless of the array's size - shape checks, dtype promotion, allocating the result array, calling into C, reboxing the output as a `numpy` array.  When the actual arithmetic is just 8 multiplies and 4 adds, most of the time is spent in dispatch.  `numpy`'s vectorization advantage shows up when you have thousands or millions of elements per call; for a 2×2 matrix, there is essentially nothing to vectorize.
+
+<img src="images/prob0002-12a.png" height="400" />
+
+#### 12b - library matrix_power, int64
+
+Drop the hand-rolled squaring loop entirely - `np.linalg.matrix_power` does it for us, internally in C :
+
+```python
+Q = np.array([[1, 1], [1, 0]], dtype = np.int64)
+
+def fib(n):
+    return int(np.linalg.matrix_power(Q, n)[0, 1])
+```
+
+Shorter, and the expectation is that pushing the squaring loop into C saves some of the per-iteration Python overhead.  In practice it does not - 12b clocks in at 10.7 µs at the problem's limit, slightly *slower* than 12a.  `matrix_power` does extra setup (verifying the matrix is square, promoting dtypes, potentially choosing between algorithms for small vs. large exponents) that swamps the savings on an operation this small.  For very large exponents on large matrices the library version would likely win; for our 2×2 with a small integer exponent, it doesn't.
+
+<img src="images/prob0002-12b.png" height="400" />
+
+Now for the rug-pull : both 12a and 12b look correct at the problem's limit, and even at $10^{17}$ they happen to return the right answer.  But at $10^{30}$ they silently return a wrong answer :
+
+```
+solution(10**17) = 49597426547377748      (correct)
+solution(10**30) = -2267725604795526128   (wrong; correct answer has 30 digits)
+```
+
+The negative number is the giveaway : `int64` wraps around in two's-complement when values exceed $2^{63} - 1 \approx 9.22 \times 10^{18}$.  The Fibonacci entries in $Q^n$ outgrow `int64` once $n$ exceeds about 92, which happens when the limit exceeds around $10^{19}$.  `numpy` does not warn on overflow by default; it just produces a wrong result that looks plausible (except for the occasional negative sign).  This is the same silent-wrong-answer failure mode as sections 04 and 06 (float precision loss) - a recurring theme in this problem, and one that is going to keep showing up throughout the rest of the Euler series.
+
+#### 12c - roll-our-own, object
+
+The fix for overflow is `dtype = object` : instead of packing fixed-width machine integers into contiguous memory, the `numpy` array holds pointers to Python `int` objects.  Python ints have arbitrary precision, so there is no overflow - but we've just given up every reason to use `numpy` in the first place.  There is no C-level arithmetic, no SIMD, no cache-friendly contiguous memory.  Each element-wise multiply dispatches back into Python to call the `int` object's `__mul__`.  We're paying `numpy`'s per-call dispatch overhead *plus* Python's per-element method-dispatch overhead.
+
+```python
+Q = np.array([[1, 1], [1, 0]], dtype = object)
+I = np.array([[1, 0], [0, 1]], dtype = object)
+```
+
+The code otherwise looks identical to 12a - we just changed the dtype.  But now the large-limit assertions ($10^{17}$, $10^{30}$, $10^{100}$) all pass.  Performance : 10.5 µs at the problem's limit, essentially the same as 12a and 12b - the boxed-int dispatch cost happens to land in the same order of magnitude as the int64-to-Python-int unboxing cost we were paying before.
+
+<img src="images/prob0002-12c.png" height="400" />
+
+#### 12d - library matrix_power, object
+
+The last cell of the 2×2 design : `matrix_power` on an object-dtype array.  Correct at any limit (object-dtype never overflows), and pushes the squaring loop into `matrix_power`'s C code - but every element-level multiply still dispatches through Python bigint arithmetic.
+
+```python
+Q = np.array([[1, 1], [1, 0]], dtype = object)
+
+def fib(n):
+    return int(np.linalg.matrix_power(Q, n)[0, 1])
+```
+
+At 9.4 µs, it's the fastest of the four `numpy` variants at the problem's limit - the library's internal squaring loop saves *some* Python overhead compared to our hand-rolled version in 12c, enough to overcome the small library setup cost.  Still slower than 10 and 11.
+
+<img src="images/prob0002-12d.png" height="400" />
+
+#### Summary
+
+The four variants at the problem's scale, alongside 10 and 11 (same machine, same session) :
+
+```
+Version   limit=100    limit=4,000,000   Correct at 10^30+?
+10         3.68 µs       4.81 µs          yes
+11         0.80 µs       1.06 µs          yes
+12a        6.93 µs       9.60 µs          NO (int64 overflow)
+12b        8.33 µs      10.74 µs          NO (int64 overflow)
+12c        7.81 µs      10.50 µs          yes
+12d        6.68 µs       9.43 µs          yes
+```
+
+And at larger (object-dtype-only) limits :
+
+```
+Limit         10.py       11.py       12c         12d
+10^100        12.0 µs      2.5 µs     23.5 µs     18.6 µs
+10^1000       54.9 µs     14.9 µs     74.3 µs     63.9 µs
+```
+
+The lesson : `numpy` is the wrong tool for this problem.  The four variants land in a tight 9 - 11 µs band at the problem's scale, and *every one of them is slower than section 10's hand-rolled tuple multiply*, which is itself slower than section 11's fast doubling.  At larger limits, 12c and 12d are ~10 - 30x slower than 11.  The root cause is that `numpy`'s sweet spot is large vectorizable operations on fixed-width numeric arrays, and 2×2 matrices of arbitrary-precision integers are exactly the opposite - too small to amortize per-call overhead, and requiring a dtype that forfeits the C-level performance.
+
+This is the first time in this problem we've seen the **fast-fixed-width vs. slow-arbitrary-precision tradeoff** stated explicitly, but it's been showing up since section 04 : `float` / `int64` / fixed-precision `Decimal` / `mpmath` at a fixed precision are all fast and wrong at large limits; Python `int` / `object`-dtype `numpy` / dynamically increased precision are all slow and correct.  Every version in this problem sits somewhere on that axis, and we'll meet the same tension again and again in later problems - modular arithmetic, large-limit primality, combinatorics, you name it.
+
+The one thing section 12 *does* give us is readability.  `Q @ B` reads exactly like "Q times B", `np.linalg.matrix_power(Q, n)` reads exactly like "Q to the n", and neither needs a hand-rolled helper function.  Sometimes that clarity is worth a slowdown - but not when the slowdown is 10x and the gain is four fewer lines of code.  For this problem, sections 10 and 11 remain the right answer.
 
 ### 13
 
