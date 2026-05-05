@@ -370,22 +370,10 @@ This is the first time in this problem we've seen the **fast-fixed-width vs. slo
 
 The one thing section 12 *does* give us is readability.  `Q @ B` reads exactly like "Q times B", `np.linalg.matrix_power(Q, n)` reads exactly like "Q to the n", and neither needs a hand-rolled helper function.  Sometimes that clarity is worth a slowdown - but not when the slowdown is 10x and the gain is four fewer lines of code.  For this problem, sections 10 and 11 remain the right answer.
 
-### 13
-
-Derive Binet's formula from the matrix form.  This closes the loop between section 04 (where Binet's formula appeared as a separate closed-form construction) and section 10 (where matrix exponentiation gave an $O(\log n)$ iterative algorithm).  The bridge is **diagonalization** : finding the eigenvalues and eigenvectors of $Q$, writing $Q = P D P^{-1}$ where $D$ is diagonal, and observing that $Q^n = P D^n P^{-1}$ — and raising a diagonal matrix to a power is trivial (just raise each diagonal entry).
-
-The characteristic equation of $Q$ is $\lambda^2 - \lambda - 1 = 0$ — which *is* the Fibonacci recurrence with $\lambda^n$ substituted in.  Its roots are $\varphi$ and $\psi$, the same constants that appeared in Binet's formula.  Reading off the top-right entry of $Q^n$ after diagonalization produces Binet's formula directly :
-
-```math
-F(n) = \frac{\varphi^n - \psi^n}{\sqrt{5}}
-```
-
-So the matrix-exponentiation approach and Binet's closed form aren't two different techniques — they're the same underlying structure viewed through two lenses (iteration vs. diagonalization).  The section will walk through finding eigenvalues via the characteristic polynomial, the connection between the characteristic polynomial and the recurrence itself, and the diagonalization step in enough detail that the derivation is followable without a prior linear-algebra course.
-
-_TODO : eigenvalue / eigenvector derivation, diagonalization of $Q$, derivation of Binet's formula, discussion of the Cassini identity as a side benefit of $\det(Q^n) = (-1)^n$._
-
-NOTES
+### NOTES
 
 If future problems include a need to compute Fibonacci numbers, then the optimized code should be refactored out to the "utils" project.
 
 The O(log n) behavior of the iterative approach is nearly horizontally flat for very large limits (such as $10^{10000}$) - so that such limits still produce a result in under a second - whereas the closed form approach was very difficult to get right.  While still faster than iterative (mpmath version with precision of 15000 was able to produce result for $10^{10000}$ in 31 msec), it might not be worth the effort unless the limits are staggeringly large.
+
+The matrix-exponentiation approach in sections 10 and 11 has deeper mathematical connections than the computational story here reveals.  Specifically, diagonalizing $Q$ by finding its eigenvalues produces Binet's closed form as a *consequence* of the matrix approach, not as a separate technique - and Cassini's identity ($F(n+1) F(n-1) - F(n)^2 = (-1)^n$) falls out for free from the determinant.  None of that helps compute the answer faster, so it is split out to a dedicated reference page : see [Matrix Form of Linear Recurrences](Matrix-Form-of-Linear-Recurrences) for the full derivation.  The same framework generalizes to any linear recurrence with constant coefficients, so future problems involving Tribonacci, Lucas numbers, Pell numbers, or similar recurrences will link to that page as well.
