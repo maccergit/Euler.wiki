@@ -30,9 +30,19 @@ Of course, why use the library to implement a factoring algorithm when the libra
 <img src="https://github.com/maccergit/Euler/assets/16789458/6c71fc27-09b8-4516-97be-f95bba730f50" height="400" />
 
 ### 05
-The [pyprimesieve](https://github.com/jaredks/pyprimesieve) library is a wrapper around [primesieve](https://github.com/kimwalisch/primesieve), which is a very fast sieve implementation.  Unfortunately, pyprimesieve does not appear to have any recent updates, so we may not be getting the benefits of the latest primesieve.  However, the suggested primesieve-python package did not want to install, while pyprimesieve installed fine. pyprimesieve gives the best results so far, and will be my preferred prime number library.
+The [primesieve](https://pypi.org/project/primesieve/) library is a Python wrapper around [primesieve](https://github.com/kimwalisch/primesieve), a very fast C++ prime number generator.  `primesieve` (the Python package, plain name) is actively maintained and wraps a current version of the C++ library (12.x at time of writing).  On macOS, install the C++ library first (`brew install primesieve`), then the Python package (`pip install primesieve`).  The Python package builds from source and links against the system primesieve library, so a working C++ toolchain is required.
 
-<img src="https://github.com/maccergit/Euler/assets/16789458/4552a856-fb47-42e8-86de-9f2d8f2e33c9" height="400" />
+`primesieve` is a pure prime-*generator* - `primes(n)`, `nth_prime(n)`, `count_primes(n)`, and `Iterator` for lazy iteration.  Factoring is not provided; we build it ourselves on top.
+
+The key design choice for factoring is whether to bulk-generate all primes up to $\sqrt{limit}$ up front (via `primes(isqrt(limit) + 1)`), or stream them lazily via `Iterator`, stopping as soon as the remaining residue is fully factored.  The lazy approach is much faster on composites where small factors peel off quickly : after a few early divisions the residue drops below where bulk generation would stop, so we never need most of the primes bulk generation would have created.  For example, $1000000050000 = 2^4 \cdot 3 \cdot 5^5 \cdot 7 \cdot 952381$ - after peeling off the small factors, we only need primes up to $\sqrt{952381} \approx 976$, not up to $\sqrt{10^{12}} = 10^6$.  On this input the iterator approach was measured around 250x faster than the bulk approach on this machine.  So `05.py` uses the iterator.
+
+<img src="images/prob0003-05.png" height="400" />
+
+Correctness : `solution(13195) == 29`, `solution(36) == 3`, and `solution(600851475143) == 6857` all hold.  Timing : ~1.2 µs for the sample input and ~29 µs for the problem's 600851475143.  This is the fastest of any variant in this problem.
+
+Minor note : primesieve is built for much larger scales than this problem exercises.  Counting all primes up to $10^9$ (i.e., $\pi(10^9) = 50847534$) takes about 16 ms - a reference-class number for the prime counting function.  If future problems need bulk prime generation beyond $10^8$, primesieve is the right tool to reach for.
+
+**History note.**  This section originally used **pyprimesieve**, an older Python wrapper around the same underlying primesieve C++ library.  pyprimesieve's last PyPI release was 0.1.6 in 2015, and it has not been updated since - making it effectively abandoned, and no longer able to benefit from primesieve's continued development.  The section was reworked to use the modern primesieve package (plain name, no "py-" prefix), which is actively maintained and wraps a current version of the C++ library.  The biggest user-visible change : pyprimesieve shipped a convenience `factorize()` function that bundled prime generation and trial division; primesieve is a pure prime-generator with no factoring function.  So the factoring loop - trial-divide limit by each prime up to $\sqrt{limit}$, collecting factors until nothing remains - is now written explicitly in Python, composed on top of primesieve's `Iterator`.  A philosophically cleaner split, and arguably easier to follow.
 
 ### NOTES
 
