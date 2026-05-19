@@ -17,6 +17,40 @@ This is a direct implementation that uses the optimizations listed above.  Again
 
 With each additional digit adding 2 orders of magnitude to the time, I would expect 5 digits to take more than 10 minutes.
 
+### 02
+
+Section 01 examines every product in the search space.  But we notice that the answers tend to start with 9, so it's natural to try iterating from the top down rather than the bottom up - start the outer loop $x$ at all-9s and walk it downwards, with the inner loop $y$ starting at $x$ and walking downward as well.  (The same $ab=ba$ symmetry from section 01 still applies - the outer is the larger of the pair.)  The hope is that the first palindrome we hit is the answer, and we can short-circuit out the moment we find one.
+
+For 1- and 2-digit factors, this works exactly as we'd hoped :
+
+|digits|first palindrome found|true maximum|match?|
+|---|---|---|---|
+|1|9 = 9 × 1|9 = 9 × 1|yes|
+|2|9009 = 99 × 91|9009 = 99 × 91|yes|
+|3|580085 = 995 × 583|906609 = 993 × 913|**no**|
+
+For 3 digits, the first-hit strategy fails - and not by a small margin.  The reason is in the iteration order : with the outer loop fixed at $x = 995$, the inner loop walks $y$ from 995 all the way down to 100 before we ever decrement the outer loop.  Palindromes are sparse, so the first one the inner loop happens to find isn't necessarily large.  $995 \times 583 = 580085$ is a palindrome, but $993 \times 913 = 906609$ is also a palindrome *and* substantially larger - and the outer loop never reaches $x = 993$ because we already returned at $x = 995$.
+
+The takeaway : "first palindrome found" is not the same as "largest palindrome found."  Iterating from the top down is still a useful idea, but we need a way to keep searching past the first hit, while still pruning the parts of the search space that can't possibly beat what we've already found.
+
+The fix is to keep a running `best` and continue past the first palindrome.  But the descending iteration order gives us a free optimization on the inner loop : with $x$ fixed, the product $xy$ decreases monotonically as $y$ descends.  So once $xy \le \text{best}$, no remaining $y$ in this row can produce a larger palindrome - we can `break` out of the inner loop entirely.  We still walk the outer loop over the full range from all-9s down, so in that sense we still "look at every value" - but the inner loop break means we stop examining the vast majority of inner $y$ values once `best` is healthy.
+
+The size of the win is striking, because the brute-force baseline is paying for *every* inner pair.  With $n$ values per loop (for digits = $d$, we have $n = 9 \cdot 10^{d-1}$ values), the brute force visits $T(n) = n(n+1)/2$ pairs - the $n$th triangular number.  $T(n)$ grows as $\Theta(n^2)$, so each extra digit multiplies the work by $\sim 100$, exactly the pattern section 01 reports.  Inner-loop pruning short-circuits most rows, so the work per outer $x$ collapses dramatically once `best` is established.
+
+|digits|brute force (msec)|inner-prune (msec)|
+|---|---|---|
+|2|0.70|0.02|
+|3|68.9|2.22|
+|4|6694|2.28|
+|5|(>10 min, extrapolated)|478|
+|6|-|335|
+|7|-|88386|
+
+A few things stand out :
+- At digits = 4, brute force takes ~6.7 seconds; inner-prune takes ~2 milliseconds.  That's roughly a 3000x speedup, and it gets larger as the digit count grows.
+- Digits 5 and 6 are both well under a second, finishing in tens to hundreds of milliseconds.  The 6-digit case is actually *faster* than the 5-digit case, because the 6-digit answer ($999000000999 = 999999 \times 999001$) is found very near the top of the outer loop, so `best` saturates immediately and almost everything else is pruned.  The 5-digit answer ($9966006699 = 99979 \times 99681$) lives further down the outer range, so the loop has more work to do before pruning kicks in fully.
+- At digits = 7, the time jumps to about 88 seconds.  The pruning is no longer keeping pace with the growth of the outer search space, and we'd need a more aggressive idea to push past this.
+
 ### NOTES
 
 Update : AI code review suggested two minor simplifications to `01.py` :
