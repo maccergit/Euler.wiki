@@ -17,6 +17,8 @@ This is a direct implementation that uses the optimizations listed above.  Again
 
 With each additional digit adding 2 orders of magnitude to the time, I would expect 5 digits to take more than 10 minutes.
 
+[Note that everything beyond this point has been built using AI assistance]
+
 ### 02
 
 Section 01 examines every product in the search space.  But we notice that the answers tend to start with 9, so it's natural to try iterating from the top down rather than the bottom up - start the outer loop $x$ at all-9s and walk it downwards, with the inner loop $y$ starting at $x$ and walking downward as well.  (The same $ab=ba$ symmetry from section 01 still applies - the outer is the larger of the pair.)  The hope is that the first palindrome we hit is the answer, and we can short-circuit out the moment we find one.
