@@ -35,7 +35,7 @@ The takeaway : "first palindrome found" is not the same as "largest palindrome f
 
 The fix is to keep a running `best` and continue past the first palindrome.  But the descending iteration order gives us a free optimization on the inner loop : with $x$ fixed, the product $xy$ decreases monotonically as $y$ descends.  So once $xy \le \text{best}$, no remaining $y$ in this row can produce a larger palindrome - we can `break` out of the inner loop entirely.  We still walk the outer loop over the full range from all-9s down, so in that sense we still "look at every value" - but the inner loop break means we stop examining the vast majority of inner $y$ values once `best` is healthy.
 
-The size of the win is striking, because the brute-force baseline is paying for *every* inner pair.  With $n$ values per loop (for digits = $d$, we have $n = 9 \cdot 10^{d-1}$ values), the brute force visits $T(n) = n(n+1)/2$ pairs - the $n$th triangular number.  $T(n)$ grows as $\Theta(n^2)$, so each extra digit multiplies the work by $\sim 100$, exactly the pattern section 01 reports.  Inner-loop pruning short-circuits most rows, so the work per outer $x$ collapses dramatically once `best` is established.
+The size of the win is striking, because the brute-force baseline is paying for *every* inner pair.  With $n$ values per loop (for digits = $d$, we have $n = 9 \cdot 10^{d-1}$ values), the brute force visits $T(n) = n(n+1)/2$ pairs - the nth triangular number.  $T(n)$ grows as $\Theta(n^2)$, so each extra digit multiplies the work by $\sim 100$, exactly the pattern section 01 reports.  Inner-loop pruning short-circuits most rows, so the work per outer $x$ collapses dramatically once `best` is established.
 
 |digits|brute force (msec)|inner-prune (msec)|
 |---|---|---|
