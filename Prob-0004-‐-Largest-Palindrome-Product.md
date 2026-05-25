@@ -179,6 +179,43 @@ Two takeaways :
 1. Switching the *search space* (from products to palindromes) cuts the candidate count from $\Theta(n^2)$ to $\Theta(n)$ - a real algorithmic improvement, not just a smarter prune.
 2. But the trial-division step inside each palindrome is itself $\Theta(\sqrt{p}) = \Theta(n)$, so the total work is still $\Theta(n^2)$ in the worst case.  The constant is much smaller than the product-space search, but the growth rate is the same.
 
+### 06
+
+Section 04 used the "every even-digit palindrome is divisible by 11" rule on the *outer* iteration : restricting one of the factors to multiples of 11 cut the inner-loop candidate count by ~11x.  Section 05 used the same rule implicitly - generating palindromes guarantees the 11-divisibility - but its trial-division loop walked every integer from `high` down to $\lceil \sqrt{p} \rceil$.  This section applies the 11-rule to the trial-division step.
+
+The argument is the same as before.  11 is prime, so for any factorization $p = i \cdot \text{cofactor}$ with both $i$ and the cofactor being $d$-digit, at least one of them must be a multiple of 11.  Walking $i$ over multiples of 11 only - in steps of -11 from the largest multiple of 11 that is $\le \text{high}$ - covers both cases : whichever side the multiple-of-11 factor lands on, we will hit it.
+
+The cutoff has to change, though.  Section 05 used $i \ge \lceil \sqrt{p} \rceil$ on the grounds that anything below $\sqrt{p}$ has already appeared as the cofactor of a larger $i$.  That argument requires $i$ to walk *every* integer.  Once we restrict $i$ to multiples of 11, the multiple-of-11 factor might be the smaller one, with a cofactor (a non-multiple of 11) that is above $\sqrt{p}$ - and we would miss it.  The correct cutoff is $i \ge \lceil p / \text{high} \rceil$ : below that, the cofactor exceeds `high` and cannot be a valid $d$-digit factor.
+
+```python
+i_start = high - high % 11
+i_min = max(low, -(-p // high))  # ceil(p / high)
+for i in range(i_start, i_min - 1, -11):
+    if p % i == 0:
+        cofactor = p // i
+        if cofactor <= high:
+            return p
+```
+
+Timings against section 05 :
+
+|digits|section 05|section 06|speedup|
+|---|---|---|---|
+|2|0.009 ms|0.025 ms|0.4x|
+|3|0.17 ms|0.07 ms|2.4x|
+|4|0.19 ms|0.08 ms|2.4x|
+|5|2.06 ms|0.53 ms|3.9x|
+|6|15.1 ms|3.4 ms|4.4x|
+|7|289 ms|54 ms|5.4x|
+|8|1450 ms|269 ms|5.4x|
+|9|140 sec|25 sec|5.6x|
+
+The speedup converges to about 5.5x at higher digit counts - half of the theoretical 11x.  The reason is that we only restrict one side of the factorization; the cofactor is unconstrained.  In the "both factors are multiples of 11" case (class 3 from section 04's analysis) we visit the answer twice from opposite sides, so half of those iterations are redundant.  Combined with the slightly worse cutoff (`p / high` is below `sqrt(p)` for almost all palindromes, so we now walk a wider range), the net asymptotic win is ~5.5x rather than ~11x.
+
+$d = 2$ is slightly *slower* than section 05 - the `-(-p // high)` computation costs more than the savings when the trial-division range is only a handful of candidates.  Constant factor losing to constant factor at sub-microsecond timings.
+
+The walls are the same walls as section 05 - we have not changed the asymptotic scaling - but $d = 9$ in 25 seconds (down from 140) is a meaningful practical improvement, and $d = 7$ now finishes in under a tenth of a second.
+
 ### NOTES
 
 Update : AI code review suggested two minor simplifications to `01.py` :
