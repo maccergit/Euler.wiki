@@ -47,8 +47,7 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * [Prob 0067 - Maximum Path Sum II](https://github.com/maccergit/Euler/wiki/Prob-0067-%E2%80%90-Maximum-Path-Sum-II)
 ### Works In Progress / TODO / Areas to Investigate
 This is work waiting to be done, listed here so I don't forget what still needs attention : 
-* Now including AI to help investigate deeper.  I don't expect any big revelations in the simpler problems, but I've already discovered that the AI can help me dig deeper into lesser known areas.  I expect it will help with the areas to investigate in the list below, but right now I'm running it through its paces on solved problems - next "investigation" is Prob 0003.  One interesting tidbit - it's like a code review, suggesting best practices I may have skipped over.
-* Prob 0009.07 : Matrix multiplication - see wikipedia "Tree of primitive Pythagorean triples"
+* Now including AI to help investigate deeper.  I don't expect any big revelations in the simpler problems, but I've already discovered that the AI can help me dig deeper into lesser known areas.  I expect it will help with the areas to investigate in the list below, but right now I'm running it through its paces on solved problems.  One interesting tidbit - it's like a code review, suggesting best practices I may have skipped over.  It's also suggesting areas of exploration beyond what I hav found - see the problem pages for details, as I call out the AI assisted areas.
 * Prob 0009 : Dickson's method, when s and t are coprime - see wikipedia "Formulas for generating Pythagorean triples", "Dickson's method"
 * Prob 0009 : code from problem discussion (builds on diophantine)
 * Prob 0011 : Investigate using NumPy library stride_tricks for sliding window/successive slices in solutions.
