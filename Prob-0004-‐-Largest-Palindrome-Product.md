@@ -53,6 +53,32 @@ A few things stand out :
 - Digits 5 and 6 are both well under a second, finishing in tens to hundreds of milliseconds.  The 6-digit case is actually *faster* than the 5-digit case, because the 6-digit answer ($999000000999 = 999999 \times 999001$) is found very near the top of the outer loop, so `best` saturates immediately and almost everything else is pruned.  The 5-digit answer ($9966006699 = 99979 \times 99681$) lives further down the outer range, so the loop has more work to do before pruning kicks in fully.
 - At digits = 7, the time jumps to about 88 seconds.  The pruning is no longer keeping pace with the growth of the outer search space, and we'd need a more aggressive idea to push past this.
 
+### 03
+
+You might wonder if the pruning idea can also be applied to the outer loop, and it turns out it can.  The outer loop $x$ descends from all-9s, and the inner loop $y$ is always $\le x$, so the largest product still reachable from the current $x$ onward is $x \cdot x$.  Once $x \cdot x \le \text{best}$, no remaining $(x, y)$ pair can possibly beat `best`, and we can `break` out of the outer loop entirely.
+
+The change is a single line on top of section 02 :
+
+```python
+for x in range(high, low - 1, -1):
+    if x * x <= best:
+        break
+    for y in range(x, low - 1, -1):
+        ...
+```
+
+The hope is for another dramatic speedup like inner-pruning gave us.  The reality is more modest :
+
+|digits|inner-only (msec)|inner+outer (msec)|speedup|
+|---|---|---|---|
+|2|0.023|0.011|2.1x|
+|3|2.20|2.10|1.05x|
+|4|2.45|0.91|2.7x|
+|5|389.6|366.6|1.06x|
+|6|269.2|95.4|2.8x|
+
+The win is incremental, not dramatic - nowhere near the ~3000x of inner-pruning.  This makes sense once you think about it carefully : the rows being skipped by the outer break are exactly the rows where the inner break would have fired almost immediately anyway.  We are mostly saving outer-loop bookkeeping (range stepping, the inner `for` setup, the first `p <= best` test) rather than real work.  Each saved row contributes a constant cost, so the savings scale linearly with the number of skipped rows - whereas inner-pruning was saving quadratically many inner iterations.
+
 ### NOTES
 
 Update : AI code review suggested two minor simplifications to `01.py` :
