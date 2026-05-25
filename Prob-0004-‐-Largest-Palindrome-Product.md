@@ -132,6 +132,53 @@ Bimodality is still visible in the *absolute* numbers though.  Even-digit cases 
 
 For $d = 9$ we'd expect another ~200x jump on top of $d = 7$ (matching the $d = 3 \rightarrow d = 5$ and $d = 5 \rightarrow d = 7$ pattern), well into tens of minutes.  Combined pruning + 11-rule has bought us several digits of headroom over section 03, but it is fundamentally still searching the product space.  To go further we need to change *what* we are searching - which is the next section.
 
+### 05
+
+Sections 02-04 all searched the *product space* of two $d$-digit numbers, with progressively smarter pruning of which products to evaluate.  Section 04 still hit a wall at higher digit counts because the search space is fundamentally $\Theta(n^2)$ pairs - pruning shrinks the constant but not the growth rate.
+
+This section changes what we are searching.  Instead of generating products and asking "is this a palindrome?", we generate palindromes and ask "does this have a $d$-digit factorization?"
+
+A $2d$-digit palindrome is fully determined by its first half : the digits `abcabc...` are mirrored to give `abc...cba`.  There are $9 \cdot 10^{d-1}$ such palindromes - *linear* in the per-factor range, not quadratic.  For $d = 3$, that is 900 palindromes versus ~405,000 product pairs that section 04 walks (with the symmetry restriction).  Three orders of magnitude fewer candidates before we even start.
+
+In Python the construction is one line :
+
+```python
+s = str(half)
+p = int(s + s[::-1])
+```
+
+For each palindrome $p$ in *descending* order, we look for a $d$-digit divisor.  Trial-divide $i$ from $\text{high} = 10^d - 1$ down to $\lceil \sqrt{p} \rceil$ (anything below $\sqrt{p}$ has already appeared as a cofactor of a larger $i$).  If $p \bmod i = 0$ and $p / i$ also lands in $[10^{d-1}, 10^d - 1]$, we have a valid factorization - and because palindromes are visited largest-first, the very first one with a valid factorization is the answer.  No running `best`, no pruning gymnastics.
+
+Timings against section 04, now extended to 9 digits :
+
+|digits|section 04|section 05|speedup|
+|---|---|---|---|
+|2|0.006 ms|0.009 ms|0.7x|
+|3|0.25 ms|0.17 ms|1.5x|
+|4|0.18 ms|0.19 ms|1.0x|
+|5|49.5 ms|2.06 ms|24x|
+|6|19.0 ms|15.1 ms|1.3x|
+|7|12.3 sec|0.29 sec|42x|
+|8|2.2 sec|1.5 sec|1.4x|
+|9|> 20 min (extrapolated)|143 sec|~8-10x+|
+
+The pattern is striking and worth pulling apart.  Section 05 is roughly comparable to section 04 on the *easy* cases (the even-digit ones, where section 04 was already finding the answer on or near the first row of its outer descent and pruning had left almost nothing to do).  Where section 05 wins big is the *hard* cases - the odd-digit ones where section 04 had to grind through a lot of the descent before `best` saturated.  At $d = 7$ the win is 42x; at $d = 9$ section 04's extrapolated runtime was over 20 minutes and section 05 finishes in about 2.4 minutes.
+
+But it would be a mistake to call this a fundamental breakthrough.  Look at the section-05 odd-digit progression :
+
+|digits|section 05|step ratio|
+|---|---|---|
+|3|0.17 ms|-|
+|5|2.06 ms|12x|
+|7|294 ms|143x|
+|9|143000 ms|486x|
+
+The per-two-digit growth ratio is climbing, not flat - same qualitative behavior section 04 showed.  We have not changed the asymptotic scaling; we have only reduced the constant factor.  The wall is still there, just pushed back roughly two digits.  The reason is that at $d = 9$ the first palindrome with a 3-digit factorization happens to be $999900665566009999$, whose first half $999900665$ is most of the way to the maximum $999999999$ - so we test ~$10^5$ palindromes before finding the answer, and trial-divide each up to ~$10^4$ times.  That's ~$10^9$ integer operations, and Python is going to take a couple of minutes to do them.
+
+Two takeaways :
+1. Switching the *search space* (from products to palindromes) cuts the candidate count from $\Theta(n^2)$ to $\Theta(n)$ - a real algorithmic improvement, not just a smarter prune.
+2. But the trial-division step inside each palindrome is itself $\Theta(\sqrt{p}) = \Theta(n)$, so the total work is still $\Theta(n^2)$ in the worst case.  The constant is much smaller than the product-space search, but the growth rate is the same.
+
 ### NOTES
 
 Update : AI code review suggested two minor simplifications to `01.py` :
