@@ -79,6 +79,59 @@ The hope is for another dramatic speedup like inner-pruning gave us.  The realit
 
 The win is incremental, not dramatic - nowhere near the ~3000x of inner-pruning.  This makes sense once you think about it carefully : the rows being skipped by the outer break are exactly the rows where the inner break would have fired almost immediately anyway.  We are mostly saving outer-loop bookkeeping (range stepping, the inner `for` setup, the first `p <= best` test) rather than real work.  Each saved row contributes a constant cost, so the savings scale linearly with the number of skipped rows - whereas inner-pruning was saving quadratically many inner iterations.
 
+### 04
+
+The intro mentioned that every palindrome with an even number of digits is divisible by 11.  Sections 02 and 03 didn't use this fact - they just brute-checked every product in the descending search space.  Now we put the 11-rule to work.
+
+11 is prime, so for a product $x \cdot y$ to be divisible by 11, *at least one* of $x$ or $y$ must be.  That gives three classes of palindrome-producing pairs :
+
+1. $x$ is a multiple of 11, $y$ is not
+2. $y$ is a multiple of 11, $x$ is not
+3. both $x$ and $y$ are multiples of 11
+
+A first instinct is to step the outer loop by 11 (skipping 10 of every 11 outer values), but that misses class 2 entirely - any palindrome where only the smaller factor is divisible by 11.  We need an iteration order that catches all three classes.
+
+The fix is to keep the outer step at -1 and adapt the inner step based on whether the outer is already a multiple of 11 :
+- If $x$ is divisible by 11, the 11-rule is already satisfied for any $y$.  Step the inner loop by -1 as before.  This sweeps classes 1 and 3 from this row.
+- If $x$ is not divisible by 11, the inner $y$ must carry the divisibility.  Step the inner loop by -11, starting from the largest multiple of 11 that is $\le x$.  This sweeps class 2 from this row.
+
+Symmetry ($y \le x$) is preserved in both branches, so the outer prune from section 03 still applies.  The code is a single `if` on top of section 03 :
+
+```python
+for x in range(high, low - 1, -1):
+    if x * x <= best:
+        break
+    if x % 11 == 0:
+        y_range = range(x, low - 1, -1)
+    else:
+        y_range = range(x - x % 11, low - 1, -11)
+    for y in y_range:
+        ...
+```
+
+Timings against section 03, now extended to 7 digits :
+
+|digits|section 03 (msec)|section 04 (msec)|speedup|
+|---|---|---|---|
+|2|0.011|0.006|1.8x|
+|3|2.07|0.25|8.2x|
+|4|0.87|0.18|4.8x|
+|5|374.6|49.5|7.6x|
+|6|99.9|19.0|5.3x|
+|7|82413|12253|6.7x|
+
+This is the first optimization with consistent leverage across odd and even digit counts.  The inner-row reduction is mechanical : 10 of every 11 inner candidates are skipped on the non-multiple-of-11 outer rows, regardless of how saturated `best` is.  Pruning's effectiveness depended on `best` saturating early; the 11-rule does not.
+
+Bimodality is still visible in the *absolute* numbers though.  Even-digit cases (4, 6, 8) finish much faster than the immediately-preceding odd-digit case, because the answer for those lives at the very top of the outer descent - $999 \times 999$, $999999 \times 999001$, $99999999 \times 99990001$ are all on or near the very first row, so `best` saturates instantly and the outer prune kills almost everything else.  Odd-digit answers live further down.  Pushing one more even digit gives :
+
+|digits|section 04|notes|
+|---|---|---|
+|7|12.3 sec|odd, slow|
+|8|2.2 sec|even, fast - first-row answer $99999999 \times 99990001$|
+|9|extrapolated > 20 min|odd, no first-row shortcut|
+
+For $d = 9$ we'd expect another ~200x jump on top of $d = 7$ (matching the $d = 3 \rightarrow d = 5$ and $d = 5 \rightarrow d = 7$ pattern), well into tens of minutes.  Combined pruning + 11-rule has bought us several digits of headroom over section 03, but it is fundamentally still searching the product space.  To go further we need to change *what* we are searching - which is the next section.
+
 ### NOTES
 
 Update : AI code review suggested two minor simplifications to `01.py` :
