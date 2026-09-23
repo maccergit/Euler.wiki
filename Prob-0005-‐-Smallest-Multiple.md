@@ -81,3 +81,109 @@ The big question is how does the NumPy version scale on larger limits compared t
 
 NumPy is the clear winner - and further exploration shows what appears to be linear scale even up to a limit of 10 million, running in under 2 seconds.
 
+[Note that everything beyond this point has been built using AI assistance]
+
+### Investigation Into NumPy and Large Integers
+
+The conclusion above should raise an eyebrow, because we have met it before.  In [Prob 0002](Prob-0002-‐-Even-Fibonacci-Numbers), sections 12a and 12b used NumPy for matrix exponentiation and looked perfectly correct at the problem's scale - right up to the point where they silently returned a *negative* answer, because NumPy had been doing the whole computation in `int64` and the Fibonacci entries had outgrown it.  Sections 12c and 12d fixed the correctness by switching to `dtype = object`, at the cost of every bit of the performance that made NumPy attractive in the first place.
+
+That is exactly the shape of the situation here.  Section 06 calls `numpy.lcm.reduce()`, and LCM(1..n) is a function that grows *very* fast - so the suspicion is that section 06 has the same defect, and that the "clear winner" verdict was measured on wrong answers.  It is worth checking rather than assuming, so we scan upward and compare NumPy against `math.lcm` at every limit.
+
+The suspicion is correct.  The first wrong answer appears at a limit of **43** :
+
+```
+limit = 42 : 219060189739591200     (correct)
+limit = 43 : -9027155914907130016   (NumPy)
+             9419588158802421600    (correct)
+```
+
+The negative sign is the giveaway, and the arithmetic is worth doing explicitly.  43 is prime, so LCM(1..43) is just $43 \times \text{LCM}(1..42)$.  LCM(1..42) occupies 58 bits, and multiplying by 43 adds $\log_2{43} \approx 5.43$ bits, landing the result at 64 bits - which is one bit too many.  A signed `int64` tops out at $2^{63} - 1 = 9223372036854775807$, and the true answer 9419588158802421600 exceeds that by only about 2% :
+
+```math
+\displaystyle 9419588158802421600 - 2^{64} = -9027155914907130016
+```
+
+which is precisely what NumPy reported.  Textbook two's-complement wraparound, and it happens with **no warning of any kind** - the value is simply wrong from limit 43 onward.  Section 06's assertion only tests `solution(10) == 2520`, so nothing in the existing test caught it.  This is the same lesson as the `solution(36)` edge case in [Prob 0003](Prob-0003-‐-Largest-Prime-Factor) : an assertion that only exercises the sample value tells you very little.
+
+The escape hatch from Prob 0002 does work here.  Feeding `lcm.reduce()` an `object`-dtype array holds Python `int` objects instead of machine integers, so there is no overflow, and the results are correct at 43, 100, and 1000 :
+
+```python
+a = np.array(range(2, limit + 1), dtype = object)
+np.lcm.reduce(a)        # correct at any limit
+```
+
+But now compare the three against each other, and the real story appears (µsec) :
+
+|limit|NumPy `int64`|NumPy `object`|`math.lcm`|`int64` correct?|
+|---|---|---|---|---|
+|20|1.47|1.18|0.48|yes|
+|42|2.78|2.41|1.38|yes|
+|100|5.41|6.65|5.15|**no**|
+|1000|61.44|230.26|220.35|**no**|
+|10000|717.93|20427.11|20374.37|**no**|
+
+Two things fall out of this table, and both of them dismantle section 10's verdict.
+
+First, **NumPy was never actually the fastest.**  In the only rows where its answer is correct - limits 20 and 42 - `math.lcm` beats it by roughly 2 - 3x.  The original comparison had it winning because it was being timed against `math.lcm` at limits where NumPy had stopped computing the right thing.
+
+Second, and more interesting : **once NumPy is forced to be correct, its speed advantage vanishes entirely.**  At limit 10000 the `object` version takes 20427 µsec against `math.lcm`'s 20374 - a dead heat, and if anything slightly slower.  That is not a coincidence.  An `object`-dtype array is a block of pointers to Python integers, so every multiply dispatches into exactly the same CPython bignum routines `math.lcm` uses, with NumPy's per-call overhead stacked on top.  There is nothing left of the C-level array processing that makes NumPy fast; we are paying its dispatch cost for none of its benefit.
+
+Which means the `int64` column was never measuring the problem we posed.  It was fast *because* it was wrong.  Wrapping around inside a 64-bit register costs the same whether the true answer needs 64 bits or 64 million, so the fixed-width version was quietly skipping all the work that makes this problem hard.  The claim about the limit of 10 million makes the point vividly - NumPy does return an answer in about 1.1 seconds :
+
+```
+np.lcm.reduce(range(2, 10_000_001)) = 1106056739033186304
+```
+
+That is a 19-digit number.  The true value of LCM(1..10⁷) has **14,424,844 bits - 4,342,311 decimal digits**.  No amount of clever scaling was ever going to fit that into a 64-bit register in 1.1 seconds; the "linear scale to 10 million" was a measurement of how long it takes to do the wrong arithmetic 10 million times.
+
+So section 10's conclusion has to be withdrawn : **NumPy is not the right tool for this problem at all.**  For any limit at or above 43 it is wrong, and the one configuration that makes it right is no faster than the standard library.  This is the same fast-fixed-width versus slow-arbitrary-precision axis that ran through all of Prob 0002 - and once again, every approach here sits somewhere on it.
+
+That, however, is the useful part.  Forcing NumPy to be correct tells us where the cost of this problem actually lives : not in the loop, not in the library dispatch, but in **bignum multiplication on a result with $\Theta(n)$ bits**.  Every approach from section 04 onward has been some variation on "do $n$ operations, each on a number that keeps growing", and they all converge to the same wall because they are all paying that same bill.
+
+So the way to go faster is not a faster library or a tighter loop.  It is to *do less bignum arithmetic* - and that means asking what the answer is actually made of, rather than grinding toward it one value at a time.  That is where the next sections go.
+
+### 11
+Every approach from section 04 onward walks the range 2..limit performing one operation per value, against a running result that keeps growing.  Section 04 got as far as noticing that only the prime factors matter, and tracked the highest exponent of each - but it still factored every value in the range to find them.  The sections after it abandoned factoring entirely in favour of GCD, which is faster per step but is back to one step per value.
+
+Step back and ask what the answer is actually made of.  A number divisible by everything in 1..limit must contain each prime that appears anywhere in the range, raised to the highest power that appears.  Nothing more is needed, and nothing less will do - so the answer *is* that product, and can be written down directly :
+
+```math
+\displaystyle \text{LCM}(1..n) = \prod_{p \le n \text{ prime}} p^{\lfloor \log_p{n} \rfloor}
+```
+
+The exponent is simply how many times $p$ fits into $n$ multiplicatively.  For a limit of 10 :
+
+```math
+\displaystyle 2^3 \times 3^2 \times 5 \times 7 = 8 \times 9 \times 5 \times 7 = 2520
+```
+
+Note that the exponent has to be the largest power in range, not just any power - $2^3$ divides 8 but not 16, so a limit of 16 needs the full $2^4$.  This is the same observation section 01 made by hand when it noticed 2520 was short a factor of 2, now stated generally.
+
+The saving is that we no longer touch composites at all.  Sieving the primes is cheap - it is $O(n \log \log n)$ on small machine integers, well away from the bignum arithmetic - and the number of expensive multiplies drops from the limit to $\pi(\text{limit})$, the count of primes below it.  That count thins out as the limit grows, so the saving widens :
+
+|limit|values walked before|primes to multiply now|
+|---|---|---|
+|20|19|8|
+|100|99|25|
+|1000|999|168|
+|10000|9999|1229|
+|100000|99999|9592|
+
+Timed against section 10, which was the best of the previous approaches :
+
+|limit|10 `math.lcm`|11 prime powers|speedup|result bits|
+|---|---|---|---|---|
+|20|0.49 µsec|0.64 µsec|**0.8x**|28|
+|100|5.21 µsec|2.47 µsec|2.1x|136|
+|1000|221.14 µsec|28.36 µsec|7.8x|1,438|
+|10000|20.5 msec|438.28 µsec|46.9x|14,447|
+|100000|2.01 sec|13.7 msec|146.7x|144,344|
+
+The first row is the one to notice : **at the limit the problem actually asks about, this is slower.**  Allocating and sieving a 21-element list to save eleven multiplies on numbers that fit in a machine word is a bad trade, and the 0.8x is the price of setting up machinery the problem is too small to need.  Section 01 remains unbeaten at answering the literal question.
+
+From a limit of 100 onward the trade reverses and then runs away, because the two approaches are paying for different things.  Section 10 does $n$ bignum operations on a result that grows the whole way; section 11 does $\pi(n)$ of them after a cheap machine-integer sieve.  At a limit of 100000 that is the difference between two seconds and fourteen milliseconds - and the previous sections would need considerably longer than that to get an answer at all.
+
+<img src="images/prob0005-11.png" height="400" />
+
+Correctness is not in question at any limit, since everything stays in Python `int`.  The assertions include a limit of 43 - the value where section 06's NumPy version first wraps around - and a limit of 100, which needs 136 bits.  Both pass, which is the point : this is the first approach in the problem that is both faster than the standard library *and* right at scales where the fixed-width version has quietly stopped being.
+
