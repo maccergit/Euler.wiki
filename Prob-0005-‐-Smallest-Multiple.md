@@ -321,3 +321,97 @@ The remaining 99.96% is $\pi(n)$ bignum multiplies into a single accumulator.  N
 
 <img src="images/prob0005-13.png" height="400" />
 
+### 14
+Every version since section 11 has finished the same way :
+
+```python
+result = 1
+for p in primes:
+    result *= power
+```
+
+That loop looks like it does $\pi(n)$ units of work, but it does not, because those multiplies are not the same size as each other.  The accumulator grows all the way through, so the last multiply is against a number with the full bit-length of the answer while the first is against almost nothing.  If the answer has $N$ bits, the accumulator passes through every size from 0 to $N$, and each multiply has to build a fresh result of the current size - so the total is
+
+```math
+\displaystyle \sum_{i} B_i \cdot b_i \approx \Theta(N^2)
+```
+
+where $B_i$ is the accumulator's size at step $i$ and $b_i$ the handful of bits in the prime being folded in.  $N$ is $\Theta(n)$ here, so the whole solution is quadratic in the limit - which is exactly what section 13 measures.  From a limit of $10^5$ to $10^6$ it goes from 11.45 msec to 980 msec, a factor of **85.6**, and from $10^6$ to $10^7$ a factor of **90.2**.  Those are $n^{1.93}$ and $n^{1.96}$.
+
+The lopsidedness is the whole problem.  Python does not multiply big numbers the slow way when it has a choice - CPython falls back to Karatsuba once both operands are large enough - but "both" is the operative word.  Multiplying 14 million bits by 20 bits cannot use Karatsuba no matter how large the first operand is; the fast algorithms need two large operands, and this loop never provides one.
+
+So keep the same $\pi(n)$ multiplies and change only their *order* : multiply adjacent pairs, then adjacent pairs of the results, and so on up a balanced binary tree.
+
+```
+      2^4  3^2   5    7    11   13
+        \  /      \  /       \  /
+         144       35        143
+            \     /            |
+              5040            143
+                  \          /
+                   720720          =  LCM(1..16)
+```
+
+Every multiply now has two operands of roughly equal size, which is the case the fast algorithms were written for.  Nothing has been saved on paper - the same primes are multiplied, and each of the $\log_2{\pi(n)}$ levels still moves $N$ bits - but the cost per bit is no longer the same.
+
+It works, and the effect is much larger than the sieve ever offered :
+
+|limit|13 running product|14 product tree|speedup|
+|---|---|---|---|
+|20|0.54 µsec|1.57 µsec|**0.34x**|
+|100|1.21 µsec|3.20 µsec|**0.38x**|
+|1000|8.75 µsec|13.84 µsec|**0.63x**|
+|10000|199.86 µsec|137.76 µsec|1.45x|
+|100000|11.45 msec|3.47 msec|3.30x|
+|1000000|980.0 msec|120.0 msec|8.16x|
+|10000000|88.36 sec|4.49 sec|**19.7x**|
+
+And the scaling has genuinely changed, not just the constant.  Section 14 grows by 34.6x and 37.4x across those last two decades against section 13's 85.6x and 90.2x - $n^{1.54}$ and $n^{1.57}$ against $n^{1.93}$ and $n^{1.96}$.  The second pair is quadratic; the first is remarkably close to
+
+```math
+\displaystyle \log_2{3} = 1.58496\ldots
+```
+
+which is the Karatsuba exponent.  The tree has not made the multiplication faster - it has made the accumulation shaped so that Python's existing fast multiplication can actually be used.  All of the machinery was already there; the running product was simply never handing it two large operands.
+
+That also explains the losses at the top of the table, and pins them to a specific number.  CPython stores integers in 30-bit digits and switches to Karatsuba only when the smaller operand reaches 70 of them.  The cutoff is visible in the timings as a discontinuity - a balanced multiply of two 69-digit numbers takes 2881 nsec, and *adding a digit to each makes it faster*, at 2799 nsec :
+
+|digits each|bits|time|
+|---|---|---|
+|68|2035|2667 nsec|
+|69|2065|2881 nsec|
+|**70**|**2095**|**2799 nsec**|
+|71|2125|2849 nsec|
+
+So there is no benefit to be had until the tree is building partial products of at least $70 \times 30 = 2100$ bits - about 630 decimal digits.  Below that, the tree is pure overhead : list slicing, temporary lists, and $\log_2{\pi(n)}$ passes of Python-level iteration, all to arrange schoolbook multiplies that would have been schoolbook anyway.  Hence 0.34x at a limit of 20, where the entire answer is 28 bits.
+
+The crossover follows directly :
+
+|limit|13|14|speedup|answer bits|
+|---|---|---|---|---|
+|1000|8.47 µsec|13.42 µsec|0.63x|1,438|
+|2000|18.72 µsec|22.62 µsec|0.83x|2,878|
+|3000|31.99 µsec|35.63 µsec|0.90x|4,330|
+|5000|66.70 µsec|55.88 µsec|1.19x|7,211|
+|7000|114.06 µsec|79.48 µsec|1.44x|10,140|
+|10000|202.88 µsec|131.21 µsec|1.55x|14,447|
+|20000|626.82 µsec|325.14 µsec|1.93x|28,821|
+
+It turns over between limits 3000 and 5000, where the answer passes about 5800 bits - which is where the top two or three levels of the tree start producing operands past the 2100-bit cutoff.  Only the top of the tree is ever in Karatsuba territory, but the top of the tree is where nearly all the bits are, so that is enough.
+
+The best demonstration is the claim from the investigation section further up this page.  Establishing that LCM(1..$10^7$) really has 14,424,844 bits took 88 seconds by the running product.  The product tree returns the same 14,424,844 bits in **4.49 seconds** - against NumPy's 1.1 seconds for a 19-digit wrong answer, which now looks a good deal less impressive than it did.
+
+<img src="images/prob0005-14.png" height="400" />
+
+Worth being clear about what the ceiling is now.  CPython implements schoolbook and Karatsuba and nothing beyond, so $N^{1.585}$ is the floor for this problem in pure Python - GMP's Toom-Cook and FFT multiplication would take it further, and that is a different section.  The sieve, meanwhile, is still 0.04% of the runtime at a limit of $10^6$ and was never worth the attention sections 12 and 13 gave it.
+
+### Conclusion
+
+The arc of this problem is a case study in measuring the right thing.
+
+Sections 01 - 03 answered the question by inspection and by brute force.  Sections 04 - 10 worked through the standard toolbox - factoring, SymPy, NumPy, GCD, and finally `math.lcm` - and concluded that NumPy was the clear winner, scaling linearly to a limit of 10 million.  That conclusion was wrong in the most instructive way available : NumPy was fast *because* it was computing the wrong answer, silently, from a limit of 43 onward.
+
+Correcting it located the real cost.  This problem is not about loops or library dispatch; it is about arithmetic on a number with $\Theta(n)$ bits, and every approach up to section 10 was paying $n$ bignum operations for it.  Section 11's prime-power formula cut the operation count from $n$ to $\pi(n)$ and bought 147x at a limit of $10^5$.  Sections 12 and 13 then spent considerable effort making the sieve 25x and then 50x faster, for a total gain of 1.05x - a useful reminder that a large speedup on a small fraction is a small speedup.  Section 14 changed nothing about how many multiplies are done, only their order, and got 19.7x at a limit of $10^7$ by giving CPython's Karatsuba implementation operands it could actually use.
+
+Two things are worth carrying away.  The first is that the fastest answer to the question actually asked is still **section 01** - reasoning it out by hand, with no code at all - and every section since has been slower at a limit of 20 than something simpler was.  The second is that the four measurements that mattered most were all of things that *didn't* work : NumPy's wrong answers, the 25x sieve that bought nothing, the 50x sieve that bought the same nothing, and the product tree's 0.34x at the problem's own limit.  Each one narrowed down where the cost actually lived, which none of the successes did.
+
