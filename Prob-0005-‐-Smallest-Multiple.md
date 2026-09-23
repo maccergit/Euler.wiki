@@ -81,8 +81,6 @@ The big question is how does the NumPy version scale on larger limits compared t
 
 NumPy is the clear winner - and further exploration shows what appears to be linear scale even up to a limit of 10 million, running in under 2 seconds.
 
-[Note that everything beyond this point has been built using AI assistance]
-
 ### Investigation Into NumPy and Large Integers
 
 The conclusion above should raise an eyebrow, because we have met it before.  In [Prob 0002](Prob-0002-‐-Even-Fibonacci-Numbers), sections 12a and 12b used NumPy for matrix exponentiation and looked perfectly correct at the problem's scale - right up to the point where they silently returned a *negative* answer, because NumPy had been doing the whole computation in `int64` and the Fibonacci entries had outgrown it.  Sections 12c and 12d fixed the correctness by switching to `dtype = object`, at the cost of every bit of the performance that made NumPy attractive in the first place.

@@ -2,7 +2,7 @@
 
 This page collects the deeper mathematical structure underlying matrix exponentiation for linear recurrences.  It is split out from the individual problem writeups because the material is long enough to derail a problem-focused narrative, and because the same concepts will come back in future problems involving other linear recurrences.  See the [References](#references) section at the bottom for the list of problem pages that link here.
 
-Much of this page was drafted with AI assistance.  The matrix-exponentiation direction itself was AI-surfaced in the original problem writeups (see [Prob 0002](Prob-0002-‐-Even-Fibonacci-Numbers) section 10), and following it all the way to the eigenvalue decomposition is the natural mathematical completion of that line of investigation.
+The matrix-exponentiation direction was AI-surfaced in the original problem writeups (see [Prob 0002](Prob-0002-‐-Even-Fibonacci-Numbers) section 10), and following it all the way to the eigenvalue decomposition is the natural mathematical completion of that line of investigation.
 
 ### The question this page answers
 

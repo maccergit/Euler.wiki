@@ -2,7 +2,7 @@
 
 This page collects the material behind a result in [Prob 0005](Prob-0005-‐-Smallest-Multiple) section 14, where reordering the *same* set of multiplications - not removing a single one of them - made the solution 19.7x faster.  That is a strange thing to be true, and explaining it needs more background about Python's integers than belongs in a problem writeup.  See the [References](#references) section at the bottom for the list of problem pages that link here.
 
-Much of this page was drafted with AI assistance.  The starting point was the observation that Python's `int` "just works" at any size, which is true, and which turns out to be hiding three different multiplication algorithms and a specific threshold between two of them.
+The starting point was the observation that Python's `int` "just works" at any size, which is true, and which turns out to be hiding three different multiplication algorithms and a specific threshold between two of them.
 
 ### The question this page answers
 
