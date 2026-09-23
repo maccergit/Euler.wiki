@@ -338,7 +338,9 @@ That loop looks like it does $\pi(n)$ units of work, but it does not, because th
 
 where $B_i$ is the accumulator's size at step $i$ and $b_i$ the handful of bits in the prime being folded in.  $N$ is $\Theta(n)$ here, so the whole solution is quadratic in the limit - which is exactly what section 13 measures.  From a limit of $10^5$ to $10^6$ it goes from 11.45 msec to 980 msec, a factor of **85.6**, and from $10^6$ to $10^7$ a factor of **90.2**.  Those are $n^{1.93}$ and $n^{1.96}$.
 
-The lopsidedness is the whole problem.  Python does not multiply big numbers the slow way when it has a choice - CPython falls back to Karatsuba once both operands are large enough - but "both" is the operative word.  Multiplying 14 million bits by 20 bits cannot use Karatsuba no matter how large the first operand is; the fast algorithms need two large operands, and this loop never provides one.
+The lopsidedness is the whole problem.  Python does not multiply big numbers the slow way when it has a choice : above a threshold it switches from the pencil-and-paper method to **Karatsuba**, a divide-and-conquer scheme that splits both operands in half and costs $\Theta(N^{1.585})$ instead of $\Theta(N^2)$.  See [Bignum Multiplication](Bignum-Multiplication) for how that works and what else is out there.
+
+The operative word is "both".  Karatsuba has to split *two* large operands to have anything to recurse on, so multiplying 14 million bits by 20 bits cannot use it no matter how large the first operand is - there is nothing to divide on the small side.  Every one of these multiplies is therefore the slow kind, and this loop never once supplies the shape the fast algorithm needs.
 
 So keep the same $\pi(n)$ multiplies and change only their *order* : multiply adjacent pairs, then adjacent pairs of the results, and so on up a balanced binary tree.
 
@@ -374,7 +376,7 @@ And the scaling has genuinely changed, not just the constant.  Section 14 grows 
 
 which is the Karatsuba exponent.  The tree has not made the multiplication faster - it has made the accumulation shaped so that Python's existing fast multiplication can actually be used.  All of the machinery was already there; the running product was simply never handing it two large operands.
 
-That also explains the losses at the top of the table, and pins them to a specific number.  CPython stores integers in 30-bit digits and switches to Karatsuba only when the smaller operand reaches 70 of them.  The cutoff is visible in the timings as a discontinuity - a balanced multiply of two 69-digit numbers takes 2881 nsec, and *adding a digit to each makes it faster*, at 2799 nsec :
+That also explains the losses at the top of the table, and pins them to a specific number.  CPython stores integers in 30-bit digits and switches to Karatsuba only when the smaller operand reaches 70 of them.  The cutoff is visible in the timings as a discontinuity - a balanced multiply of two 69-digit numbers takes 2881 nsec, and *adding a digit to each makes it faster*, at 2799 nsec (the same measurement appears on the [Bignum Multiplication](Bignum-Multiplication) page, alongside the fitted exponents on either side of the boundary - 2.003 below it, 1.600 above) :
 
 |digits each|bits|time|
 |---|---|---|
@@ -403,7 +405,7 @@ The best demonstration is the claim from the investigation section further up th
 
 <img src="images/prob0005-14.png" height="400" />
 
-Worth being clear about what the ceiling is now.  CPython implements schoolbook and Karatsuba and nothing beyond, so $N^{1.585}$ is the floor for this problem in pure Python - GMP's Toom-Cook and FFT multiplication would take it further, and that is a different section.  The sieve, meanwhile, is still 0.04% of the runtime at a limit of $10^6$ and was never worth the attention sections 12 and 13 gave it.
+Worth being clear about what the ceiling is now.  CPython implements schoolbook and Karatsuba and nothing beyond - measurably so; its exponent stays at 1.600 out to operands of four million bits and never drops toward anything faster.  So $N^{1.585}$ is the floor for this problem in pure Python.  GMP does have Toom-Cook and FFT, and measures at 1.489 and then 1.095 over the same range, so there is another order of magnitude available through `gmpy2` - see [Bignum Multiplication](Bignum-Multiplication) for the full ladder and the measurements.  The sieve, meanwhile, is still 0.04% of the runtime at a limit of $10^6$ and was never worth the attention sections 12 and 13 gave it.
 
 ### Conclusion
 
