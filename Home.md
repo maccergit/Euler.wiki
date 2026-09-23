@@ -19,7 +19,7 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * Each of the implementations follows a standard template - headers (note the explicit use of UTF-8 to allow characters beyond ANSI), the code for the solution, some assertion testing (usually confirming the small example in the problem description), the display of the actual answer, and then timing information in two formats : a table showing the timing of the sample and actual problem, and a graphical plot showing how the implementation scales over a range of problem sizes.  For more timing details, see the wiki page for the [utils project](https://github.com/maccergit/Euler/wiki/utils-Module).
 ### Project Pages
 * [Prob 0001 ‐ Multiples of 3 and 5](https://github.com/maccergit/Euler/wiki/Prob-0001-%E2%80%90-Multiples-of-3-and-5)
-* [Prob 0002 - Even Fibonacci Numbers](https://github.com/maccergit/Euler/wiki/Prob-0002-%E2%80%90-Even-Fibonacci-numbers)
+* [Prob 0002 - Even Fibonacci Numbers](https://github.com/maccergit/Euler/wiki/Prob-0002-%E2%80%90-Even-Fibonacci-Numbers)
 * [Prob 0003 - Largest Prime Factor](https://github.com/maccergit/Euler/wiki/Prob-0003-%E2%80%90-Largest-Prime-Factor)
 * [Prob 0004 - Largest Palindrome Product](https://github.com/maccergit/Euler/wiki/Prob-0004-%E2%80%90-Largest-Palindrome-Product)
 * [Prob 0005 - Smallest Multiple](https://github.com/maccergit/Euler/wiki/Prob-0005-%E2%80%90-Smallest-Multiple)
@@ -45,6 +45,11 @@ Each problem has its own wiki page for notes and discussion about the problem, v
 * [Prob 0025 - 1000-Digit Fibonacci Number](https://github.com/maccergit/Euler/wiki/Prob-0025-%E2%80%90-1000%E2%80%90Digit-Fibonacci-Number)
 * [Prob 0026 - Reciprocal Cycles](https://github.com/maccergit/Euler/wiki/Prob-0026-%E2%80%90-Reciprocal-Cycles)
 * [Prob 0067 - Maximum Path Sum II](https://github.com/maccergit/Euler/wiki/Prob-0067-%E2%80%90-Maximum-Path-Sum-II)
+### Reference Pages
+Some topics come up across several problems, and are long enough that explaining them in place would derail the problem they came up in.  Those are split out here.  Each one lists the problem pages that link to it, in a "References" section at the bottom.
+* [Matrix Form of Linear Recurrences](https://github.com/maccergit/Euler/wiki/Matrix-Form-of-Linear-Recurrences) - how the closed form for a linear recurrence falls out of the eigenvalue decomposition of its companion matrix.  The mathematical foundation for the matrix-exponentiation approach to Fibonacci-style problems.
+* [Bignum Multiplication](https://github.com/maccergit/Euler/wiki/Bignum-Multiplication) - what a Python `int` is underneath, and the algorithms used to multiply large ones : schoolbook, Karatsuba, Toom-Cook, and FFT.  Why the cost is not what the pencil-and-paper method suggests, and why the *order* in which a set of numbers is multiplied changes the total time.
+* [utils Module](https://github.com/maccergit/Euler/wiki/utils-Module) - the shared timing and plotting helpers used by every solution.
 ### Works In Progress / TODO / Areas to Investigate
 This is work waiting to be done, listed here so I don't forget what still needs attention : 
 * Now including AI to help investigate deeper.  I don't expect any big revelations in the simpler problems, but I've already discovered that the AI can help me dig deeper into lesser known areas.  I expect it will help with the areas to investigate in the list below, but right now I'm running it through its paces on solved problems.  One interesting tidbit - it's like a code review, suggesting best practices I may have skipped over.  It's also suggesting areas of exploration beyond what I hav found - see the problem pages for details, as I call out the AI assisted areas.

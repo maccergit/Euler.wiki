@@ -361,3 +361,4 @@ And the corollary about ceilings.  A product tree gets you to CPython's floor of
 Pages that link to this one :
 
 - [Prob 0005 - Smallest Multiple](Prob-0005-‐-Smallest-Multiple) - section 14 reorders the prime-power product into a balanced tree; this page explains why the reordering is worth 19.7x.
+- [Prob 0002 - Even Fibonacci Numbers](Prob-0002-‐-Even-Fibonacci-Numbers) - section 09 introduces `gmpy2` and GMP; this page measures where GMP's advantage actually comes from.  Section 12's "fast fixed-width vs. slow arbitrary-precision" axis is the theme this page puts a number on.
