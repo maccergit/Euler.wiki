@@ -187,3 +187,90 @@ From a limit of 100 onward the trade reverses and then runs away, because the tw
 
 Correctness is not in question at any limit, since everything stays in Python `int`.  The assertions include a limit of 43 - the value where section 06's NumPy version first wraps around - and a limit of 100, which needs 136 bits.  Both pass, which is the point : this is the first approach in the problem that is both faster than the standard library *and* right at scales where the fixed-width version has quietly stopped being.
 
+### 12
+Section 11 split the work into two halves that could not be more different.  The sieve is a lot of trivial operations on small machine integers.  The product is a handful of operations on numbers with hundreds of thousands of bits.  Having just spent an entire investigation concluding that NumPy is the wrong tool for the second half, it is worth asking whether it is the right tool for the first.
+
+It should be.  Crossing off the multiples of a prime is a strided write over a flat array - the canonical vectorizable operation - so the inner Python loop collapses into a single slice assignment :
+
+```python
+for j in range(i * i, limit + 1, i):    # 11.py
+    is_prime[j] = False
+
+sieve[i * i :: i] = False               # 12.py
+```
+
+and the primes come back out with `np.flatnonzero()` instead of a Python walk looking for `True`.  The body of the product loop is unchanged from section 11, so the difference should come down to how the primes are found.
+
+It works, and on the sieve it works dramatically (µsec) :
+
+|limit|sieve, Python list|sieve, NumPy|ratio|
+|---|---|---|---|
+|20|0.33|1.19|**0.3x**|
+|100|1.04|1.80|**0.6x**|
+|1000|13.98|4.22|3.3x|
+|10000|161.22|12.31|13.1x|
+|100000|1882.19|98.16|19.2x|
+|1000000|21688.08|864.94|**25.1x**|
+
+This is the first time in the entire problem that NumPy has done something genuinely useful.  Twenty-five times faster at a limit of a million, and unlike section 06 it is not cheating - the sieve was never in danger of overflowing, because a boolean array of flags carries no magnitude at all.  The dtype that wrecked section 06 is exactly the right dtype here.
+
+The trouble is what that buys on the whole solution :
+
+|limit|11 prime powers|12 NumPy sieve|speedup|sieve share of 11|
+|---|---|---|---|---|
+|20|0.67 µsec|2.84 µsec|**0.24x**|49%|
+|100|2.62 µsec|4.72 µsec|**0.55x**|40%|
+|1000|31.40 µsec|18.93 µsec|1.66x|43%|
+|10000|482.79 µsec|244.68 µsec|**1.97x**|35%|
+|100000|14.37 msec|11.95 msec|1.20x|13%|
+|1000000|1.012 sec|0.989 sec|**1.02x**|2%|
+
+The speedup rises to about 2x and then falls back to nothing, and the last column explains both ends of that curve.  This is Amdahl's law with the numbers filled in : speeding up a part that takes fraction $f$ of the runtime by a factor $s$ can never gain more than
+
+```math
+\displaystyle \frac{1}{(1 - f) + f/s}
+```
+
+At a limit of a million the sieve is **2%** of the runtime, so even an infinitely fast sieve caps the whole gain at 1.02x - and that is exactly what a 25x sieve delivers.  The sieve is $O(n \log \log n)$ on machine words while the product is $\Theta(n)$ bignum operations against a $\Theta(n)$-bit accumulator, so the second term grows faster : the half NumPy can help with is the half on its way to becoming irrelevant.
+
+Timing the two halves separately confirms the arithmetic, and turns up a second small effect worth naming (µsec) :
+
+|limit|sieve|rest|sieve speedup|rest speedup|
+|---|---|---|---|---|
+|1000|13.3 → 3.9|17.8 → 14.7|3.4x|1.21x|
+|10000|159.3 → 13.2|293.4 → 236.7|12.1x|1.24x|
+|100000|1779.9 → 142.6|12156.2 → 11488.0|12.5x|1.06x|
+|1000000|21754.0 → 931.1|976255.9 → 957071.9|23.4x|1.02x|
+
+The "rest" column is not supposed to move at all - it is the same product loop in both versions - and at a limit of a million it doesn't, which is the honest control on this measurement.  But at 1000 and 10000 it is about 1.2x faster, and that is `np.flatnonzero()` rather than the product : section 11 walks all $n$ indices testing a flag to find the $\pi(n)$ primes among them, while section 12 is handed the primes directly.  Skipping the walk over composites is worth 20% while the multiplies are still small, and is lost in the noise once they are not.
+
+So the 1.97x peak at a limit of 10000 is two effects multiplied : a 12x sieve against a 35% share, which Amdahl caps at $1/(0.65 + 0.35/12.1) = 1.48$x, times the 1.24x from not scanning the composites.  Neither of them survives contact with a $\Theta(n)$-bit accumulator.
+
+And at the small end the familiar penalty is back.  At a limit of 20 the NumPy version is **4x slower**, because allocating an array and dispatching six ufunc calls to cross off the multiples of 2 and 3 costs far more than the Python loop it replaced.  This is the same overhead that made Prob 0002's sections 12a - 12d lose on $2 \times 2$ matrices.  Section 01 is still the fastest way to answer the actual question.
+
+There is one more trap worth recording, because it is the overflow from section 06 wearing a different hat.  `np.flatnonzero()` returns an array of `int64`, so the loop variable is an `np.int64`, and NEP 50 says `int * np.int64` is an `np.int64` - which means the running product would be done in 64-bit registers even though every value in it is a Python object by intent :
+
+```python
+for p in np.flatnonzero(sieve):
+    p = int(p)          # not optional
+```
+
+Drop that cast and the result is wrong from a limit of **43** onward - the identical threshold, for the identical reason, arrived at through a completely different NumPy call :
+
+```
+limit = 42 :  219060189739591200   (correct)
+limit = 43 : -9027155914907130016
+```
+
+The one improvement over section 06 is that this path does complain :
+
+```
+RuntimeWarning: overflow encountered in scalar multiply
+```
+
+The scalar multiply checks for wraparound and warns; `np.lcm.reduce()` in section 06 did not, which is why that failure was completely silent.  Worth knowing that the difference exists, and worth not relying on it.
+
+<img src="images/prob0005-12.png" height="400" />
+
+So NumPy's place in this problem turns out to be a narrow one : real and worthwhile on the cheap half, irrelevant on the expensive half, and a net loss at the scale the problem actually asks about.  More usefully, the last column of that table says where to look next.  At a limit of a million, 98% of the time is in the product - so the sieve is finished as a target, no matter how fast it gets.
+
