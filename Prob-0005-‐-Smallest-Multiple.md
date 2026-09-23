@@ -205,12 +205,12 @@ It works, and on the sieve it works dramatically (µsec) :
 
 |limit|sieve, Python list|sieve, NumPy|ratio|
 |---|---|---|---|
-|20|0.33|1.19|**0.3x**|
-|100|1.04|1.80|**0.6x**|
-|1000|13.98|4.22|3.3x|
-|10000|161.22|12.31|13.1x|
-|100000|1882.19|98.16|19.2x|
-|1000000|21688.08|864.94|**25.1x**|
+|20|0.32|1.22|**0.3x**|
+|100|1.07|1.84|**0.6x**|
+|1000|13.55|4.32|3.1x|
+|10000|168.24|12.49|13.5x|
+|100000|1864.09|78.58|23.7x|
+|1000000|21375.08|836.02|**25.6x**|
 
 This is the first time in the entire problem that NumPy has done something genuinely useful.  Twenty-five times faster at a limit of a million, and unlike section 06 it is not cheating - the sieve was never in danger of overflowing, because a boolean array of flags carries no magnitude at all.  The dtype that wrecked section 06 is exactly the right dtype here.
 
@@ -218,35 +218,35 @@ The trouble is what that buys on the whole solution :
 
 |limit|11 prime powers|12 NumPy sieve|speedup|sieve share of 11|
 |---|---|---|---|---|
-|20|0.67 µsec|2.84 µsec|**0.24x**|49%|
-|100|2.62 µsec|4.72 µsec|**0.55x**|40%|
-|1000|31.40 µsec|18.93 µsec|1.66x|43%|
-|10000|482.79 µsec|244.68 µsec|**1.97x**|35%|
-|100000|14.37 msec|11.95 msec|1.20x|13%|
-|1000000|1.012 sec|0.989 sec|**1.02x**|2%|
+|20|0.69 µsec|3.09 µsec|**0.22x**|46%|
+|100|2.55 µsec|4.95 µsec|**0.52x**|42%|
+|1000|32.01 µsec|20.29 µsec|1.58x|43%|
+|10000|488.12 µsec|260.31 µsec|**1.88x**|34%|
+|100000|15.47 msec|12.20 msec|1.27x|12%|
+|1000000|1.050 sec|1.002 sec|**1.05x**|2%|
 
-The speedup rises to about 2x and then falls back to nothing, and the last column explains both ends of that curve.  This is Amdahl's law with the numbers filled in : speeding up a part that takes fraction $f$ of the runtime by a factor $s$ can never gain more than
+The speedup rises to about 1.9x and then falls back to nothing, and the last column explains both ends of that curve.  This is Amdahl's law with the numbers filled in : speeding up a part that takes fraction $f$ of the runtime by a factor $s$ can never gain more than
 
 ```math
 \displaystyle \frac{1}{(1 - f) + f/s}
 ```
 
-At a limit of a million the sieve is **2%** of the runtime, so even an infinitely fast sieve caps the whole gain at 1.02x - and that is exactly what a 25x sieve delivers.  The sieve is $O(n \log \log n)$ on machine words while the product is $\Theta(n)$ bignum operations against a $\Theta(n)$-bit accumulator, so the second term grows faster : the half NumPy can help with is the half on its way to becoming irrelevant.
+At a limit of a million the sieve is **2%** of the runtime, so even an infinitely fast sieve caps the whole gain at 1.02x - which is about what a 25x sieve delivers.  The sieve is $O(n \log \log n)$ on machine words while the product is $\Theta(n)$ bignum operations against a $\Theta(n)$-bit accumulator, so the second term grows faster : the half NumPy can help with is the half on its way to becoming irrelevant.
 
-Timing the two halves separately confirms the arithmetic, and turns up a second small effect worth naming (µsec) :
+Timing the two halves separately confirms the arithmetic, and turns up a second small effect worth naming (µsec, section 11 → section 12) :
 
 |limit|sieve|rest|sieve speedup|rest speedup|
 |---|---|---|---|---|
-|1000|13.3 → 3.9|17.8 → 14.7|3.4x|1.21x|
-|10000|159.3 → 13.2|293.4 → 236.7|12.1x|1.24x|
-|100000|1779.9 → 142.6|12156.2 → 11488.0|12.5x|1.06x|
-|1000000|21754.0 → 931.1|976255.9 → 957071.9|23.4x|1.02x|
+|1000|13.57 → 4.46|18.02 → 15.36|3.0x|1.17x|
+|10000|164.63 → 13.00|320.49 → 250.45|12.7x|1.28x|
+|100000|1843.02 → 85.15|12978.39 → 12373.78|21.6x|1.05x|
+|1000000|22307.06 → 873.44|1007384.98 → 996897.16|25.5x|1.01x|
 
-The "rest" column is not supposed to move at all - it is the same product loop in both versions - and at a limit of a million it doesn't, which is the honest control on this measurement.  But at 1000 and 10000 it is about 1.2x faster, and that is `np.flatnonzero()` rather than the product : section 11 walks all $n$ indices testing a flag to find the $\pi(n)$ primes among them, while section 12 is handed the primes directly.  Skipping the walk over composites is worth 20% while the multiplies are still small, and is lost in the noise once they are not.
+The "rest" column is not supposed to move at all - it is the same product loop in both versions - and at a limit of a million it doesn't, which is the honest control on this measurement.  But at 1000 and 10000 it is 1.2 - 1.3x faster, and that is `np.flatnonzero()` rather than the product : section 11 walks all $n$ indices testing a flag to find the $\pi(n)$ primes among them, while section 12 is handed the primes directly.  Skipping the walk over composites is worth a quarter while the multiplies are still small, and is lost in the noise once they are not.
 
-So the 1.97x peak at a limit of 10000 is two effects multiplied : a 12x sieve against a 35% share, which Amdahl caps at $1/(0.65 + 0.35/12.1) = 1.48$x, times the 1.24x from not scanning the composites.  Neither of them survives contact with a $\Theta(n)$-bit accumulator.
+So the 1.88x peak at a limit of 10000 is two effects multiplied : a 12.7x sieve against a 34% share, which Amdahl caps at $1/(0.66 + 0.34/12.7) = 1.46$x, times the 1.28x from not scanning the composites.  Neither of them survives contact with a $\Theta(n)$-bit accumulator.
 
-And at the small end the familiar penalty is back.  At a limit of 20 the NumPy version is **4x slower**, because allocating an array and dispatching six ufunc calls to cross off the multiples of 2 and 3 costs far more than the Python loop it replaced.  This is the same overhead that made Prob 0002's sections 12a - 12d lose on $2 \times 2$ matrices.  Section 01 is still the fastest way to answer the actual question.
+And at the small end the familiar penalty is back.  At a limit of 20 the NumPy version is **more than 4x slower**, because allocating an array and dispatching six ufunc calls to cross off the multiples of 2 and 3 costs far more than the Python loop it replaced.  This is the same overhead that made Prob 0002's sections 12a - 12d lose on $2 \times 2$ matrices.  Section 01 is still the fastest way to answer the actual question.
 
 There is one more trap worth recording, because it is the overflow from section 06 wearing a different hat.  `np.flatnonzero()` returns an array of `int64`, so the loop variable is an `np.int64`, and NEP 50 says `int * np.int64` is an `np.int64` - which means the running product would be done in 64-bit registers even though every value in it is a Python object by intent :
 
@@ -273,4 +273,51 @@ The scalar multiply checks for wraparound and warns; `np.lcm.reduce()` in sectio
 <img src="images/prob0005-12.png" height="400" />
 
 So NumPy's place in this problem turns out to be a narrow one : real and worthwhile on the cheap half, irrelevant on the expensive half, and a net loss at the scale the problem actually asks about.  More usefully, the last column of that table says where to look next.  At a limit of a million, 98% of the time is in the product - so the sieve is finished as a target, no matter how fast it gets.
+
+### 13
+That last claim deserves to be tested rather than asserted, because "no matter how fast it gets" is a strong statement to make on the strength of one alternative sieve.  The way to test it is to stop writing sieves and use the best one available.
+
+`primesieve` is the C library already used in [Prob 0003](Prob-0003-‐-Largest-Prime-Factor) section 05 - a segmented wheel sieve tuned to keep its working set inside L1 cache, which is the state of the art for this job.  It also removes the sieve from the Python code entirely, because it returns the primes rather than a table of flags to be searched :
+
+```python
+for p in primesieve.primes(limit):
+```
+
+which is the whole of the change from section 11.  Measured against the two hand-written sieves (µsec, generating the primes only) :
+
+|limit|Python list|NumPy|primesieve|vs list|vs NumPy|
+|---|---|---|---|---|---|
+|20|0.32|1.22|0.27|1.2x|4.5x|
+|100|1.07|1.84|0.27|4.0x|6.8x|
+|1000|13.55|4.32|0.56|24x|7.7x|
+|10000|168.24|12.49|1.02|**165x**|12.2x|
+|100000|1864.09|78.58|36.66|51x|2.1x|
+|1000000|21375.08|836.02|419.57|51x|2.0x|
+
+Two things in that table are worth a moment.  Against the Python loop it is 51 - 165x, which is unsurprising for C against interpreted code.  Against **NumPy** it is only about 2x at the large end, which is more interesting : the NumPy sieve is also doing bulk strided writes over a flat buffer, so it is already playing the same game, and what is left is cache blocking and the wheel.  Vectorized Python gets most of the way to a specialist C library on this particular workload.
+
+The other is the jump between limits 10000 and 100000 - 1.02 µsec to 36.66 µsec, 36x the time for 10x the work, while the trend on either side of it is linear.  That is the point where the output array stops fitting comfortably in cache; the sieve itself is still segmented and happy, but the several-hundred-kilobyte `array('Q', ...)` of results is not.  It is the same wall the NumPy sieve is up against, arriving later.
+
+Also note that `primes()` is single-threaded - forcing `set_num_threads(1)` changes nothing measurable - so this is one core against one core, not a parallelism trick.
+
+Now the whole solution (µsec) :
+
+|limit|11 list sieve|12 NumPy sieve|13 primesieve|13 vs 11|sieve share of 13|
+|---|---|---|---|---|---|
+|20|0.69|3.09|**0.59**|1.17x|46%|
+|100|2.55|4.95|**1.39**|1.83x|19%|
+|1000|32.01|20.29|**9.71**|**3.30x**|5.8%|
+|10000|488.12|260.31|**213.85**|2.28x|0.5%|
+|100000|15474.84|12199.61|**11810.97**|1.31x|0.3%|
+|1000000|1049831|1002142|**998613**|1.05x|**0.04%**|
+
+This is the fastest version so far at every limit, and unlike section 12 it wins at a limit of 20 as well - a C call with no setup beats allocating a 21-element Python list, where allocating a NumPy array did not.  The prime-power family now has no small-limit penalty left at all.
+
+But look at the last two columns together, because that is the actual result of this section.  The sieve is down to **0.04%** of the runtime at a limit of a million - it has been removed as a cost in any meaningful sense - and the reward for that is 1.05x, essentially identical to what section 12's far cruder sieve already achieved (1.05x versus 1.05x; the two differ by 0.4% at that limit, which is within the noise).  Two orders of magnitude of sieve improvement, converging on the same number.
+
+That is the sieve question closed, and closed the useful way - not by reasoning that it ought not to matter, but by making it as small as it can be made and watching the total refuse to move.  Everything from section 11 onward has been optimizing the cheap half of the work; sections 12 and 13 between them have taken that half from 43% of the runtime to nothing, and the whole solution is 1.05x faster for it.
+
+The remaining 99.96% is $\pi(n)$ bignum multiplies into a single accumulator.  Nothing about the *number* of those multiplies can be improved - the formula needs every prime exactly once, so $\pi(n)$ is a floor.  What can be questioned is the *order* they are done in, which is what the next section looks at.
+
+<img src="images/prob0005-13.png" height="400" />
 
