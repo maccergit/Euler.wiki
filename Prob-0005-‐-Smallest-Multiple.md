@@ -403,7 +403,105 @@ The best demonstration is the claim from the investigation section further up th
 
 <img src="images/prob0005-14.png" height="400" />
 
-Worth being clear about what the ceiling is now.  CPython implements schoolbook and Karatsuba and nothing beyond - measurably so; its exponent stays at 1.600 out to operands of four million bits and never drops toward anything faster.  So $N^{1.585}$ is the floor for this problem in pure Python.  GMP does have Toom-Cook and FFT, and measures at 1.489 and then 1.095 over the same range, so there is another order of magnitude available through `gmpy2` - see [Bignum Multiplication](Bignum-Multiplication) for the full ladder and the measurements.  The sieve, meanwhile, is still 0.04% of the runtime at a limit of $10^6$ and was never worth the attention sections 12 and 13 gave it.
+Worth being clear about what the ceiling is now.  CPython implements schoolbook and Karatsuba and nothing beyond - measurably so; its exponent stays at 1.600 out to operands of four million bits and never drops toward anything faster.  So $N^{1.585}$ is the floor for this problem in pure Python.  GMP does have Toom-Cook and FFT, and measures at 1.489 and then 1.095 over the same range, so there is another order of magnitude available through `gmpy2` - see [Bignum Multiplication](Bignum-Multiplication) for the full ladder and the measurements, and sections 15 and 16 below for collecting it.  The sieve, meanwhile, is still 0.04% of the runtime at a limit of $10^6$ and was never worth the attention sections 12 and 13 gave it.
+
+### 15
+There are two ways to reach for GMP, and it is worth trying the lazy one first, because it is the one that everything before section 11 would have reached for.
+
+`gmpy2.lcm()` is variadic, so the entire problem is one call :
+
+```python
+gmpy2.lcm(*range(2, limit + 1))
+```
+
+This is the same move sections 05, 06 and 10 made with SymPy, NumPy and the standard library, now with the fastest bignum library available underneath.  If a faster library were the answer, this is where it would show up.
+
+Within its own family it is a resounding success.  Compared against section 10's `math.lcm` - the previous best at folding across the whole range - it is about **20x faster** at a limit of $10^5$ (99.8 msec against 2.01 sec), and unlike section 06's NumPy it is correct at every limit, because `mpz` is an arbitrary-precision type with no fixed width to overflow.
+
+It is also, and this is worth savouring, effectively **the fastest code on this page at the limit the problem actually asks about**.  At a limit of 20 it runs in 0.62 µsec, which ties section 13 (0.58 µsec) within measurement noise and beats both product-tree versions by about 3x.  One C call over nineteen small values is very hard to improve on.
+
+Then the limit grows :
+
+|limit|10 `math.lcm`|15 `gmpy2.lcm`|14 product tree|15 vs 14|
+|---|---|---|---|---|
+|20|0.49 µsec|0.62 µsec|1.70 µsec|**2.7x faster**|
+|100|5.21 µsec|2.83 µsec|3.35 µsec|1.2x faster|
+|1000|221.14 µsec|45.57 µsec|14.49 µsec|3.1x slower|
+|10000|20.5 msec|1.46 msec|142.00 µsec|10.3x slower|
+|100000|2.01 sec|99.81 msec|3.67 msec|27.2x slower|
+|1000000|208.33 sec|9.45 sec|125.85 msec|**75.1x slower**|
+
+So the lazy approach is 20x faster than the standard library and 75x slower than section 14, at the same limit, computing the same number.
+
+That is the cleanest statement of this problem's lesson so far.  Section 06's NumPy failure was confounded - it was fast *because* it was wrong, so the comparison was never fair.  Section 15 has no such excuse : it is correct, it is backed by the best multiplication code in existence, and it still loses by nearly two orders of magnitude to pure CPython running a better algorithm.  The reason is the one from section 14, unchanged : folding across the range does $n$ multiplies instead of $\pi(n)$, and every one of them pairs a growing accumulator against one small value, which is the shape no multiplication algorithm can help with.  GMP's Toom-Cook and FFT are never reached, because they are never *offered* two large operands - so all that library buys is a better constant on the wrong asymptotic.
+
+**A faster library cannot rescue a worse algorithm.**  Which leaves the obvious thing to try instead.
+
+<img src="images/prob0005-15.png" height="400" />
+
+### 16
+Keep section 14 exactly - prime powers from a `primesieve` sieve, multiplied up a balanced binary tree - and change only which multiplication routine runs at each node.  The algorithm that made the operands big and balanced is precisely the one that lets GMP's better algorithms engage, so the two changes should compound rather than overlap.
+
+The complication is that `mpz` conversion is not free, and at the bottom of the tree it is not worth it.  Measuring balanced multiplies at small sizes alongside the cost of the conversion itself :
+
+|operand size|`int` multiply|`mpz` multiply|saving|`mpz()` conversion|
+|---|---|---|---|---|
+|32 bits|30.0 nsec|28.3 nsec|1.7 nsec|**40.0 nsec**|
+|128 bits|44.8 nsec|29.6 nsec|15.2 nsec||
+|256 bits|86.5 nsec|34.8 nsec|51.7 nsec|**61.3 nsec**|
+|512 bits|186.8 nsec|50.1 nsec|136.7 nsec||
+|1024 bits|801.7 nsec|116.6 nsec|685.1 nsec||
+|2048 bits|2613.7 nsec|327.7 nsec|2286.0 nsec|227.2 nsec|
+
+GMP is ahead at *every* size here, even 32 bits - but at the size of the tree's leaves the margin is 1.7 nsec against a 40 nsec conversion, so converting them is a guaranteed loss of more than 20x what it saves.  By a few hundred bits the arithmetic has flipped, and more importantly a converted value is reused by every level above it, so the one-time conversion is amortized over the entire remaining climb while the per-multiply saving keeps growing.
+
+So run the cheap bottom levels as Python ints and hand over once the operands are worth converting.  Sweeping that threshold (µsec) :
+
+|switch at|limit 10000|limit 100000|limit 1000000|
+|---|---|---|---|
+|0 bits (all `mpz`)|160.9|1491.7|20720.0|
+|64 bits|92.7|1019.9|15224.2|
+|**256 bits**|**82.6**|**978.2**|**13765.1**|
+|1024 bits|85.3|1009.4|14662.8|
+|2100 bits|98.2|1098.7|14598.1|
+|8192 bits|119.8|1281.7|20675.1|
+|65536 bits|125.2|2730.4|37450.3|
+
+The optimum is around 256 bits and the curve is shallow from there to 2100, so anything in that range is within about 10% of best.  Converting everything up front costs nearly 2x at a limit of 10000, which is the $\pi(n)$ wasted conversions being paid for.
+
+It is worth being clear that this threshold is a **different phenomenon** from the 2100-bit Karatsuba cutoff in section 14, despite both being measured on the same page.  2100 bits is where CPython stops being naive.  256 bits is where GMP starts being worth the handover.  The first is a property of CPython's implementation; the second is a property of the boundary between two libraries, and it arrives much earlier.
+
+The result, against every prime-power version :
+
+|limit|13 int, running|14 int, tree|15 `gmpy2.lcm`|16 `mpz`, tree|16 vs 14|
+|---|---|---|---|---|---|
+|20|**0.58 µsec**|1.70 µsec|0.62 µsec|1.61 µsec|1.1x|
+|100|**1.30 µsec**|3.35 µsec|2.83 µsec|3.25 µsec|1.0x|
+|1000|**9.75 µsec**|14.49 µsec|45.57 µsec|15.55 µsec|0.9x|
+|10000|211.62 µsec|142.00 µsec|1.46 msec|**90.21 µsec**|1.6x|
+|100000|12.66 msec|3.67 msec|99.81 msec|**1.16 msec**|3.2x|
+|1000000|1.041 sec|125.85 msec|9.45 sec|**16.49 msec**|**7.6x**|
+|10000000|88.36 sec|4.76 sec|~15 min (est)|**0.228 sec**|**20.9x**|
+
+LCM(1..$10^7$) - all 14,424,844 bits of it - in **228 milliseconds**.  The investigation section above needed 88 seconds to establish that bit count; this is **388x** faster than that, and it is 41x faster than the 9.45 seconds section 15's one-liner needs for a limit ten times smaller.
+
+Two things about that table deserve attention.
+
+The first is that sections 14 and 16 **compound**, exactly as hoped.  Section 14's reordering was worth 19.7x at a limit of $10^7$; swapping in GMP on top is worth a further 20.9x.  Neither would have delivered much without the other - section 15 is the proof, since it had GMP and no reordering and gained nothing.  The tree makes the operands large and balanced; large and balanced operands are the only thing that reaches Toom-Cook and FFT.
+
+The second is the familiar reversal at the top of the table.  Below a limit of about 3000 this is *slower* than section 13's plain running product, for the same reason section 14 was : the tree's list slicing and extra passes buy nothing when the answer is a few thousand bits, and now there is `mpz` conversion overhead on top. Section 13 remains the version to reach for at modest limits, and section 01 - by hand, no code - is still the right answer to the question as posed.
+
+Finally, having driven the multiplication down by three orders of magnitude, it is worth asking what is left.  Profiling a limit of $10^7$ :
+
+|stage|time|share|
+|---|---|---|
+|`primesieve.primes()`|5.7 msec|2.5%|
+|the exponent loop, in Python|27.7 msec|**12.0%**|
+|tree, conversions and multiplication|197.4 msec|85.5%|
+
+The multiplication is still the bulk of it, but the **Python-level exponent loop is now 12%** - a plain `for` loop over 664,579 primes doing a couple of comparisons each, which was invisible when the multiplies took 88 seconds and is now the second-largest line item.  The sieve, which sections 12 and 13 spent all that effort on, is back down to 2.5%.  That is the shape of an optimization that has essentially run its course : the remaining costs are interpreter overhead and a multiplication that is already using the best algorithm available.
+
+<img src="images/prob0005-16.png" height="400" />
 
 ### Conclusion
 
@@ -411,7 +509,25 @@ The arc of this problem is a case study in measuring the right thing.
 
 Sections 01 - 03 answered the question by inspection and by brute force.  Sections 04 - 10 worked through the standard toolbox - factoring, SymPy, NumPy, GCD, and finally `math.lcm` - and concluded that NumPy was the clear winner, scaling linearly to a limit of 10 million.  That conclusion was wrong in the most instructive way available : NumPy was fast *because* it was computing the wrong answer, silently, from a limit of 43 onward.
 
-Correcting it located the real cost.  This problem is not about loops or library dispatch; it is about arithmetic on a number with $\Theta(n)$ bits, and every approach up to section 10 was paying $n$ bignum operations for it.  Section 11's prime-power formula cut the operation count from $n$ to $\pi(n)$ and bought 147x at a limit of $10^5$.  Sections 12 and 13 then spent considerable effort making the sieve 25x and then 50x faster, for a total gain of 1.05x - a useful reminder that a large speedup on a small fraction is a small speedup.  Section 14 changed nothing about how many multiplies are done, only their order, and got 19.7x at a limit of $10^7$ by giving CPython's Karatsuba implementation operands it could actually use.
+Correcting it located the real cost.  This problem is not about loops or library dispatch; it is about arithmetic on a number with $\Theta(n)$ bits, and every approach up to section 10 was paying $n$ bignum operations for it.  Section 11's prime-power formula cut the operation count from $n$ to $\pi(n)$ and bought 147x at a limit of $10^5$.  Sections 12 and 13 then spent considerable effort making the sieve 25x and then 50x faster, for a total gain of 1.05x - a useful reminder that a large speedup on a small fraction is a small speedup.  Section 14 changed nothing about how many multiplies are done, only their order, and got 19.7x at a limit of $10^7$ by giving CPython's Karatsuba implementation operands it could actually use.  Section 16 then swapped CPython's multiplication for GMP's inside that same tree, for a further 20.9x.
 
-Two things are worth carrying away.  The first is that the fastest answer to the question actually asked is still **section 01** - reasoning it out by hand, with no code at all - and every section since has been slower at a limit of 20 than something simpler was.  The second is that the four measurements that mattered most were all of things that *didn't* work : NumPy's wrong answers, the 25x sieve that bought nothing, the 50x sieve that bought the same nothing, and the product tree's 0.34x at the problem's own limit.  Each one narrowed down where the cost actually lived, which none of the successes did.
+The whole journey, on the two largest limits tried :
+
+|approach|limit $10^6$|limit $10^7$|
+|---|---|---|
+|10 - `math.lcm` across the range|208.33 sec|~6 hours (projected)|
+|15 - `gmpy2.lcm` across the range|9.45 sec|~15 minutes (projected)|
+|13 - prime powers, running product|1.041 sec|88.36 sec|
+|14 - prime powers, product tree|125.85 msec|4.76 sec|
+|16 - prime powers, product tree, GMP|**16.49 msec**|**0.228 sec**|
+
+Both projections are one decade's extrapolation from the measured $10^6$ figure, on a measured exponent of 2.013 - these two approaches are cleanly quadratic, which is the entire problem with them.  Everything else in that table was run.
+
+Three things are worth carrying away.
+
+The first is that the fastest answer to the question actually asked is still **section 01** - reasoning it out by hand, with no code at all.  Every section since has been slower at a limit of 20 than something simpler was, and the two fastest at that limit are section 13 and the one-line `gmpy2.lcm()` of section 15, which is also the slowest thing on this page at scale.  There is no single winner, only a set of answers to different questions.
+
+The second is that **the library and the algorithm are not interchangeable, and the algorithm comes first**.  Section 15 had the best multiplication code in existence and no algorithmic insight, and lost to pure CPython by 75x.  Section 16 had both and won by 388x over the running product.  The reason they compound rather than overlap is specific and mechanical : the fast multiplication algorithms only engage on two large, similarly-sized operands, so the reordering is what *creates the conditions* for the better library to matter at all.  A faster library cannot rescue a worse algorithm, but a better algorithm can unlock a faster library.
+
+The third is that the measurements that mattered most were mostly of things that *didn't* work : NumPy's wrong answers, the 25x sieve that bought nothing, the 50x sieve that bought the same nothing, the product tree's 0.34x at the problem's own limit, and the one-liner that was 20x faster than the standard library while being 75x slower than the section before it.  Each one narrowed down where the cost actually lived, which none of the successes did on their own.
 
