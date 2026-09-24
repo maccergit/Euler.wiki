@@ -2,7 +2,7 @@
 
 This page collects the material behind a result in [Prob 0005](Prob-0005-‐-Smallest-Multiple) section 14, where reordering the *same* set of multiplications - not removing a single one of them - made the solution 19.7x faster.  That is a strange thing to be true, and explaining it needs more background about Python's integers than belongs in a problem writeup.  See the [References](#references) section at the bottom for the list of problem pages that link here.
 
-The starting point was the observation that Python's `int` "just works" at any size, which is true, and which turns out to be hiding three different multiplication algorithms and a specific threshold between two of them.
+The starting point was the observation that Python's `int` "just works" at any size, which is true, and which turns out to be hiding three different [multiplication algorithms](https://en.wikipedia.org/wiki/Multiplication_algorithm) and a specific threshold between two of them.  That Wikipedia page is the hub for this whole topic and is worth reading alongside this one - everything below is a walk through its ladder of algorithms, with measurements from this machine attached.
 
 ### The question this page answers
 
@@ -20,7 +20,7 @@ No declarations, no overflow, no library import.  That convenience is doing a lo
 
 The third is the one that matters in practice, and it is the last to make sense, so it comes last.
 
-### Background : what "arbitrary precision" actually means
+### Background : what "[arbitrary precision](https://en.wikipedia.org/wiki/Arbitrary-precision_arithmetic)" actually means
 
 A C `long` is a fixed number of bits in a register - 64 of them, and if a result needs a 65th bit, that bit is silently discarded.  A Python `int` is a heap-allocated object holding a *variable-length array of digits*, plus a count of how many there are and a sign.  Growing a Python `int` means allocating a longer array, so there is no size at which it silently wraps; it stops only when the machine runs out of memory.
 
@@ -90,7 +90,7 @@ There is an old and genuinely appealing idea for avoiding all of this : since
 \displaystyle \log(xy) = \log x + \log y
 ```
 
-take the logarithm of both numbers, *add* them - addition being linear-time and trivially cheap - and take the antilog of the sum.  Multiplication reduced to addition.  This is exactly how a slide rule works, and how multiplication was done with printed log tables for three hundred years.
+take the logarithm of both numbers, *add* them - addition being linear-time and trivially cheap - and take the antilog of the sum.  Multiplication reduced to addition.  This is exactly how a [slide rule](https://en.wikipedia.org/wiki/Slide_rule) works, and how multiplication was done with printed [log tables](https://en.wikipedia.org/wiki/Mathematical_table) for three hundred years.
 
 It is worth taking seriously, because the objection that it is fiddly to find logs and antilogs turns out to be the entire problem, and quantifying it is instructive.
 
@@ -108,7 +108,7 @@ log   : 141620814941347749713755408288551384487971021139511095926814803922562900
 121 digits in the answer, the first 15 agree, the remaining 106 are wrong
 ```
 
-Fifteen digits, which is exactly what an IEEE-754 double's 53-bit mantissa can hold.  The logarithm threw away everything past that before the addition even happened.  The trick does not *approximately* work on big integers - it fails immediately and completely, because a multiplication's answer has as many digits as both inputs combined, and a fixed-size float cannot hold them.
+Fifteen digits, which is exactly what an [IEEE-754 double](https://en.wikipedia.org/wiki/Double-precision_floating-point_format)'s 53-bit mantissa can hold.  The logarithm threw away everything past that before the addition even happened.  The trick does not *approximately* work on big integers - it fails immediately and completely, because a multiplication's answer has as many digits as both inputs combined, and a fixed-size float cannot hold them.
 
 The obvious fix is to compute the logarithms to enough precision.  This is where the idea dies properly, because a logarithm to $N$ digits of precision is far more expensive than an $N$-digit multiplication.  Measured against a plain integer multiply of the same size :
 
@@ -122,9 +122,9 @@ Always slower, and *still* not exact - you would additionally have to prove the 
 
 Hold on to the underlying instinct, though - **transform into a domain where the hard operation becomes an easy one, then transform back** - because it is not wrong.  It is the right idea attached to the wrong transform, and the correct version of it is the fastest known multiplication algorithm.  That is the last section of this page.
 
-### Karatsuba : buying a multiplication with additions
+### [Karatsuba](https://en.wikipedia.org/wiki/Karatsuba_algorithm) : buying a multiplication with additions
 
-The first improvement on schoolbook waited until 1960, when Anatoly Karatsuba found it as a 23-year-old student, disproving a conjecture of Kolmogorov's that $\Theta(n^2)$ was optimal.  It is elementary enough to do by hand.
+The first improvement on schoolbook waited until 1960, when [Anatoly Karatsuba](https://en.wikipedia.org/wiki/Anatoly_Karatsuba) found it as a 23-year-old student, disproving a conjecture of [Kolmogorov](https://en.wikipedia.org/wiki/Andrey_Kolmogorov)'s that $\Theta(n^2)$ was optimal.  It is elementary enough to do by hand.
 
 Split both numbers in half, in some base $B$ :
 
@@ -161,7 +161,7 @@ xy     = 672·10000 + 2840·100 + 2652
 
 Three two-digit multiplies where the schoolbook method used four, and the same answer.
 
-Applied recursively, the recurrence is $T(n) = 3T(n/2) + \Theta(n)$, which by the master theorem gives
+Applied recursively, the recurrence is $T(n) = 3T(n/2) + \Theta(n)$, which by the [master theorem](https://en.wikipedia.org/wiki/Master_theorem_%28analysis_of_algorithms%29) gives
 
 ```math
 \displaystyle T(n) = \Theta\left(n^{\log_2 3}\right) = \Theta\left(n^{1.58496\ldots}\right)
@@ -183,9 +183,9 @@ def karatsuba(x, y, cutoff = 64):
     return (a << (2 * n)) + (c << n) + b
 ```
 
-Two things about the structure are worth noting.  The `cutoff` is not optional - below some size the bookkeeping costs more than the multiplication it saves, and every real implementation has such a threshold.  And the divide-and-conquer shape is the same shape as fast exponentiation, which is a reasonable thing to have guessed at: both halve the problem and recombine.  The difference is *what* gets halved.  Fast exponentiation halves the **exponent**, turning $n$ multiplications into $\log n$ of them.  Karatsuba halves the **digits** of a single multiplication.  They compose rather than compete - fast exponentiation calls multiplication, and whichever multiplication algorithm is underneath is what it gets.
+Two things about the structure are worth noting.  The `cutoff` is not optional - below some size the bookkeeping costs more than the multiplication it saves, and every real implementation has such a threshold.  And the [divide-and-conquer](https://en.wikipedia.org/wiki/Divide-and-conquer_algorithm) shape is the same shape as [fast exponentiation](https://en.wikipedia.org/wiki/Exponentiation_by_squaring), which is a reasonable thing to have guessed at: both halve the problem and recombine.  The difference is *what* gets halved.  Fast exponentiation halves the **exponent**, turning $n$ multiplications into $\log n$ of them.  Karatsuba halves the **digits** of a single multiplication.  They compose rather than compete - fast exponentiation calls multiplication, and whichever multiplication algorithm is underneath is what it gets.
 
-### Toom-Cook : the same trick, generalised
+### [Toom-Cook](https://en.wikipedia.org/wiki/Toom%E2%80%93Cook_multiplication) : the same trick, generalised
 
 Karatsuba splits into 2 parts and uses 3 multiplications. The obvious question is whether splitting into 3 parts does better, and it does : **Toom-Cook**, splitting into 3, needs 5 multiplications instead of the naive 9, for
 
@@ -203,13 +203,13 @@ Multiplying two numbers is multiplying their polynomials and then evaluating at 
 
 1. **Evaluate** both input polynomials at a handful of cheap points.
 2. **Multiply** the values pointwise - these are small multiplications of numbers, not polynomials.
-3. **Interpolate** the product polynomial back from those values.
+3. **[Interpolate](https://en.wikipedia.org/wiki/Polynomial_interpolation)** the product polynomial back from those values.
 
 Karatsuba is this with three points ($t = 0$, $t = 1$, and $t = \infty$, meaning the leading coefficient) - which is why it needs exactly three multiplications for a product of degree 2.  Toom-3 uses five points.  Toom-$k$ uses $2k-1$ points and gives $\Theta(n^{\log_k (2k-1)})$, an exponent that keeps falling as $k$ rises: 1.585, 1.465, 1.404, 1.365, ...
 
 That looks like a free lunch, but it is not, because the interpolation step gets rapidly worse.  Recovering the coefficients means solving a linear system whose constants grow with $k$, and the additions, divisions by small constants, and cancellations eventually swamp the multiplications saved.  In practice implementations stop around Toom-3 or Toom-4 and then switch to something else entirely.
 
-### Fast Fourier transform : the slide rule, done right
+### [Fast Fourier transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform) : the slide rule, done right
 
 The exponent falls as more evaluation points are used, and the cost is that evaluation and interpolation get harder.  So: is there a set of points at which evaluating a polynomial is *cheap*?
 
@@ -221,9 +221,9 @@ There is, and that is the Fast Fourier Transform.  Evaluating a degree-$N$ polyn
 
 which is very nearly linear, and far below any Toom-Cook exponent.
 
-Now notice what this actually is.  Evaluation at the roots of unity is a *transform* into a domain where the expensive operation - convolution, which is what polynomial multiplication is - becomes the cheap operation of pointwise multiplication; then a transform back.  That is precisely the slide-rule instinct from the sidebar above: change domain, do something easy, change back.  The reason it works here and fails with logarithms is that this transform is **cheap** ($N \log N$, less than the multiplication it replaces, rather than more) and can be made **exact** - practical implementations use a Number Theoretic Transform, which is the same FFT structure carried out in modular integer arithmetic rather than with floating-point complex numbers, so there is no rounding to reason about at all.
+Now notice what this actually is.  Evaluation at the roots of unity is a *transform* into a domain where the expensive operation - [convolution](https://en.wikipedia.org/wiki/Convolution_theorem), which is what polynomial multiplication is - becomes the cheap operation of pointwise multiplication; then a transform back.  That is precisely the slide-rule instinct from the sidebar above: change domain, do something easy, change back.  The reason it works here and fails with logarithms is that this transform is **cheap** ($N \log N$, less than the multiplication it replaces, rather than more) and can be made **exact** - practical implementations use a [Number Theoretic Transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring), which is the same FFT structure carried out in modular integer arithmetic rather than with floating-point complex numbers, so there is no rounding to reason about at all.
 
-The classical integer version is **Schönhage-Strassen** (1971), at $O(n \log n \log\log n)$.  The theoretical state of the art is Harvey and van der Hoeven's $O(n \log n)$ from 2019, which is optimal if a long-standing conjecture holds, and which is currently of no practical use - the crossover point where it beats existing methods is at numbers larger than anyone has occasion to multiply.
+The classical integer version is **[Schönhage-Strassen](https://en.wikipedia.org/wiki/Sch%C3%B6nhage%E2%80%93Strassen_algorithm)** (1971), at $O(n \log n \log\log n)$.  The theoretical state of the art is Harvey and van der Hoeven's $O(n \log n)$ from 2019 (see [computational complexity of mathematical operations](https://en.wikipedia.org/wiki/Computational_complexity_of_mathematical_operations) for where this sits against everything else), which is optimal if a long-standing conjecture holds, and which is currently of no practical use - the crossover point where it beats existing methods is at numbers larger than anyone has occasion to multiply.
 
 So the ladder, end to end :
 
@@ -274,7 +274,7 @@ The individual rows scatter at both ends - the small sizes still carry interpret
 
 ### What GMP implements, measured against it
 
-`gmpy2` wraps GMP, the GNU Multiple Precision library, which implements the whole ladder - schoolbook, Karatsuba, Toom-3, Toom-4, higher Toom variants, and Schönhage-Strassen - and picks between them on tuned per-architecture thresholds.  Running the same sweep on `gmpy2.mpz` against CPython's `int` (GMP 6.3.0, gmpy2 2.2.1) :
+`gmpy2` wraps [GMP](https://en.wikipedia.org/wiki/GNU_Multiple_Precision_Arithmetic_Library), the GNU Multiple Precision library, which implements the whole ladder - schoolbook, Karatsuba, Toom-3, Toom-4, higher Toom variants, and Schönhage-Strassen - and picks between them on tuned per-architecture thresholds.  Running the same sweep on `gmpy2.mpz` against CPython's `int` (GMP 6.3.0, gmpy2 2.2.1) :
 
 |bits each|CPython `int`|exp|`gmpy2.mpz`|exp|int / mpz|
 |---|---|---|---|---|---|
@@ -329,6 +329,32 @@ All of which brings us back to the result this page exists to explain.
 
 Every algorithm above Karatsuba is a divide-and-conquer scheme that splits **both** operands.  That is a requirement, not a detail.  If one operand is 20 bits, there is nothing to split - no recursion can help, the cutoff is not met, and the multiplication is schoolbook regardless of how enormous the other operand is.  The fast algorithms need two large operands, and a program that never supplies two large operands will never reach them, no matter how large its numbers get.
 
+That is measurable in both directions.  Multiplying a growing number by a *fixed* 20-bit value scales dead linearly - fitted exponents of 0.99 to 1.05 across sixteen-fold growth, which is exactly $\Theta(N \times 1)$ and no better :
+
+|large operand|× 20 bits|exponent|
+|---|---|---|
+|65536 bits|1.02 µsec||
+|131072 bits|2.01 µsec|0.99|
+|262144 bits|4.15 µsec|1.05|
+|524288 bits|8.49 µsec|1.03|
+|1048576 bits|17.18 µsec|1.02|
+
+And holding the large operand fixed at $2^{20}$ bits while growing the small one shows how far from balanced you are allowed to be before anything helps :
+
+|small operand|time|vs the 1-digit case|
+|---|---|---|
+|1 digit|16.81 µsec|1.0x|
+|10 digits|157.21 µsec|9.4x|
+|35 digits|559.01 µsec|33.2x|
+|69 digits|1120.73 µsec|66.7x|
+|70 digits|1145.78 µsec|68.2x|
+|140 digits|2128.11 µsec|126.6x|
+|1000 digits|7056.31 µsec|**419.7x**|
+
+Up to 140 digits the cost is simply proportional to the small operand's digit count - strictly $n \times m$ schoolbook, with **no discontinuity at 70 digits at all**.  That is worth noticing against the crisp 69-to-70 jump measured earlier: the cutoff applies to *balanced* multiplies.  For a lopsided pair, CPython slices the larger operand into chunks the size of the smaller one (`k_lopsided_mul()`), and that only starts to repay the bookkeeping when the small side is itself several hundred digits - by 1000 digits the cost is 420x rather than the ~1000x schoolbook would demand, a 2.4x saving.
+
+So the requirement is stronger than "both operands past 70 digits".  A running product is not merely failing to reach Karatsuba - it is in the one regime where nothing at all is available to it.
+
 Which makes this loop pathological :
 
 ```python
@@ -355,6 +381,27 @@ The general rule, which applies to factorials, binomial coefficients, primorials
 > Whenever a large product or sum of products is accumulated into a single variable, ask what the operand sizes look like at each step.  If one side is always small, the fast algorithm is being locked out, and a balanced tree will recover it for free.
 
 And the corollary about ceilings.  A product tree gets you to CPython's floor of $N^{1.585}$.  Getting below that is not a matter of writing better Python - it requires an implementation that *has* Toom-Cook and FFT, which means `gmpy2`, and on the evidence of the table above that is worth another order of magnitude and growing.
+
+### Further Reading
+
+The single best starting point is Wikipedia's [Multiplication algorithm](https://en.wikipedia.org/wiki/Multiplication_algorithm), which covers the whole ladder in one place and goes further into each rung than this page does - long multiplication, the lattice and peasant methods, all of the Toom-Cook variants, and the complexity history.  The individual algorithm pages :
+
+- [Karatsuba algorithm](https://en.wikipedia.org/wiki/Karatsuba_algorithm) - including the proof of the $\log_2 3$ exponent and the recursion in full generality.
+- [Toom-Cook multiplication](https://en.wikipedia.org/wiki/Toom%E2%80%93Cook_multiplication) - the evaluate / multiply / interpolate framing used above, with the interpolation matrices written out.
+- [Schönhage-Strassen algorithm](https://en.wikipedia.org/wiki/Sch%C3%B6nhage%E2%80%93Strassen_algorithm) - the FFT-based integer multiplication.
+- [Fast Fourier transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform) and the [convolution theorem](https://en.wikipedia.org/wiki/Convolution_theorem) - why the transform makes convolution cheap, which is the whole mechanism.
+- [Discrete Fourier transform over a ring](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring) - the Number Theoretic Transform, i.e. the FFT done in modular integer arithmetic so that it is exact.
+- [Computational complexity of mathematical operations](https://en.wikipedia.org/wiki/Computational_complexity_of_mathematical_operations) - a table putting multiplication next to division, GCD, square root and the rest.
+
+Background and context :
+
+- [Arbitrary-precision arithmetic](https://en.wikipedia.org/wiki/Arbitrary-precision_arithmetic) - the general topic of which Python's `int` is one implementation.
+- [GNU Multiple Precision Arithmetic Library](https://en.wikipedia.org/wiki/GNU_Multiple_Precision_Arithmetic_Library) - what `gmpy2` is wrapping.
+- [Exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring) - the other divide-and-conquer trick, on the exponent instead of the digits.
+- [Slide rule](https://en.wikipedia.org/wiki/Slide_rule) and [mathematical tables](https://en.wikipedia.org/wiki/Mathematical_table) - three centuries of doing it by logarithms, and the sidebar above on why that does not carry over.
+- [Anatoly Karatsuba](https://en.wikipedia.org/wiki/Anatoly_Karatsuba) - worth a look for the story: he found this within a week of [Kolmogorov](https://en.wikipedia.org/wiki/Andrey_Kolmogorov) conjecturing at a seminar that $n^2$ could not be beaten, and Kolmogorov wrote it up and published it under Karatsuba's name.
+
+And in CPython itself, `Objects/longobject.c` is readable if you want the ground truth - `x_mul()` is the schoolbook routine, `k_mul()` is Karatsuba, `k_lopsided_mul()` is the unbalanced case discussed in the last section below, and `KARATSUBA_CUTOFF` is declared near the top.
 
 ### References
 

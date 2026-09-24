@@ -223,7 +223,7 @@ The trouble is what that buys on the whole solution :
 |100000|15.47 msec|12.20 msec|1.27x|12%|
 |1000000|1.050 sec|1.002 sec|**1.05x**|2%|
 
-The speedup rises to about 1.9x and then falls back to nothing, and the last column explains both ends of that curve.  This is Amdahl's law with the numbers filled in : speeding up a part that takes fraction $f$ of the runtime by a factor $s$ can never gain more than
+The speedup rises to about 1.9x and then falls back to nothing, and the last column explains both ends of that curve.  This is [Amdahl's law](https://en.wikipedia.org/wiki/Amdahl%27s_law) with the numbers filled in : speeding up a part that takes fraction $f$ of the runtime by a factor $s$ can never gain more than
 
 ```math
 \displaystyle \frac{1}{(1 - f) + f/s}
@@ -246,7 +246,7 @@ So the 1.88x peak at a limit of 10000 is two effects multiplied : a 12.7x sieve 
 
 And at the small end the familiar penalty is back.  At a limit of 20 the NumPy version is **more than 4x slower**, because allocating an array and dispatching six ufunc calls to cross off the multiples of 2 and 3 costs far more than the Python loop it replaced.  This is the same overhead that made Prob 0002's sections 12a - 12d lose on $2 \times 2$ matrices.  Section 01 is still the fastest way to answer the actual question.
 
-There is one more trap worth recording, because it is the overflow from section 06 wearing a different hat.  `np.flatnonzero()` returns an array of `int64`, so the loop variable is an `np.int64`, and NEP 50 says `int * np.int64` is an `np.int64` - which means the running product would be done in 64-bit registers even though every value in it is a Python object by intent :
+There is one more trap worth recording, because it is the overflow from section 06 wearing a different hat.  `np.flatnonzero()` returns an array of `int64`, so the loop variable is an `np.int64`, and [NEP 50](https://numpy.org/neps/nep-0050-scalar-promotion.html) says `int * np.int64` is an `np.int64` - which means the running product would be done in 64-bit registers even though every value in it is a Python object by intent :
 
 ```python
 for p in np.flatnonzero(sieve):
