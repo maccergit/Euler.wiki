@@ -223,17 +223,31 @@ which is very nearly linear, and far below any Toom-Cook exponent.
 
 Now notice what this actually is.  Evaluation at the roots of unity is a *transform* into a domain where the expensive operation - [convolution](https://en.wikipedia.org/wiki/Convolution_theorem), which is what polynomial multiplication is - becomes the cheap operation of pointwise multiplication; then a transform back.  That is precisely the slide-rule instinct from the sidebar above: change domain, do something easy, change back.  The reason it works here and fails with logarithms is that this transform is **cheap** ($N \log N$, less than the multiplication it replaces, rather than more) and can be made **exact** - practical implementations use a [Number Theoretic Transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring), which is the same FFT structure carried out in modular integer arithmetic rather than with floating-point complex numbers, so there is no rounding to reason about at all.
 
-The classical integer version is **[Schönhage-Strassen](https://en.wikipedia.org/wiki/Sch%C3%B6nhage%E2%80%93Strassen_algorithm)** (1971), at $O(n \log n \log\log n)$.  The theoretical state of the art is Harvey and van der Hoeven's $O(n \log n)$ from 2019 (see [computational complexity of mathematical operations](https://en.wikipedia.org/wiki/Computational_complexity_of_mathematical_operations) for where this sits against everything else), which is optimal if a long-standing conjecture holds, and which is currently of no practical use - the crossover point where it beats existing methods is at numbers larger than anyone has occasion to multiply.
+The classical integer version is **[Schönhage-Strassen](https://en.wikipedia.org/wiki/Sch%C3%B6nhage%E2%80%93Strassen_algorithm)** (1971), at $O(n \log n \log\log n)$.  This one is genuinely used - it is the top rung of GMP's ladder, and the measurements further down this page catch it running.
+
+The theoretical state of the art is Harvey and van der Hoeven's $O(n \log n)$ from 2019 (see [computational complexity of mathematical operations](https://en.wikipedia.org/wiki/Computational_complexity_of_mathematical_operations) for where this sits against everything else), which is optimal if a long-standing conjecture holds.  It is also never used, and there is a name for that.
 
 So the ladder, end to end :
 
-|algorithm|year|exponent|
-|---|---|---|
-|schoolbook|antiquity|2|
-|Karatsuba|1960|1.585|
-|Toom-3|1963|1.465|
-|Schönhage-Strassen|1971|$\sim n \log n \log\log n$|
-|Harvey - van der Hoeven|2019|$n \log n$|
+|algorithm|year|exponent|used in practice?|
+|---|---|---|---|
+|schoolbook|antiquity|2|yes - below the cutoffs|
+|Karatsuba|1960|1.585|yes|
+|Toom-3|1963|1.465|yes|
+|Schönhage-Strassen|1971|$\sim n \log n \log\log n$|yes - very large operands|
+|Harvey - van der Hoeven|2019|$n \log n$|**no - galactic**|
+
+### Sidebar : galactic algorithms
+
+A **[galactic algorithm](https://en.wikipedia.org/wiki/Galactic_algorithm)** is one with record-breaking asymptotic performance that is never actually used, because the constants hidden inside the big-O are so large that the size at which it wins is a size nobody will ever compute with.  The term is due to Richard Lipton and Ken Regan, on the grounds that such algorithms "will never be used on any data sets on Earth."
+
+Integer multiplication is the canonical example - it is the *first* one Wikipedia's article on the subject reaches for.  Harvey and van der Hoeven's $O(n \log n)$ algorithm is built on a **1729-dimensional Fourier transform**, and the dimension count alone should tell you where this is going : the overhead of setting that up dwarfs any saving until the operands are astronomically large.  (That 1729 is also the [Hardy-Ramanujan number](https://en.wikipedia.org/wiki/1729_%28number%29), the famous smallest sum of two cubes in two different ways - being the dimension of this Fourier transform is now listed among its properties, one mathematical in-joke layered on another.)  The authors are refreshingly direct about it, writing that they "are hopeful that with further refinements, the algorithm might become practical for numbers with merely billions or trillions of digits."
+
+That word *merely* is worth sitting with, because this wiki has a number to compare it against.  The largest value computed anywhere in [Prob 0005](Prob-0005-‐-Smallest-Multiple) is LCM(1..$10^7$), which has **4,342,311 decimal digits** - and that already needs a specialized approach, takes 228 milliseconds with GMP behind it, and is far larger than anything the problem actually asks for.  The fastest known multiplication algorithm does not become useful until the numbers are somewhere between *two and five orders of magnitude bigger than that* - 230x larger at the optimistic end of the authors' estimate, 230,000x at the other.  It is, for every purpose on this wiki and almost certainly for every purpose you will ever have, a theoretical object.
+
+Which is not the same as worthless.  The article makes the fair point that galactic algorithms establish what is possible, and the techniques they introduce often get refined into practical ones later - Schönhage-Strassen itself was once regarded as impractical and is now the top rung of GMP's ladder.  But it is a useful category to have a name for, because "asymptotically fastest" and "fastest" are different claims, and the gap between them can be the width of the observable universe.
+
+The concept turns up elsewhere in these problems.  The [AKS primality test](https://en.wikipedia.org/wiki/AKS_primality_test) is galactic - it is the only known test that is simultaneously polynomial-time, deterministic and unconditionally correct, and nobody uses it, because Miller-Rabin is far faster and its error probability can be driven as low as you like.  And in matrix multiplication, [Strassen's algorithm](https://en.wikipedia.org/wiki/Strassen_algorithm) is practical and genuinely used, but the $O(n^{2.37})$ descendants that hold the asymptotic record are not - which is worth bearing in mind alongside [Matrix Form of Linear Recurrences](Matrix-Form-of-Linear-Recurrences), where the matrices in question are $2 \times 2$ and none of this machinery is remotely relevant.
 
 ### What CPython actually implements
 
@@ -392,6 +406,7 @@ The single best starting point is Wikipedia's [Multiplication algorithm](https:/
 - [Fast Fourier transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform) and the [convolution theorem](https://en.wikipedia.org/wiki/Convolution_theorem) - why the transform makes convolution cheap, which is the whole mechanism.
 - [Discrete Fourier transform over a ring](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring) - the Number Theoretic Transform, i.e. the FFT done in modular integer arithmetic so that it is exact.
 - [Computational complexity of mathematical operations](https://en.wikipedia.org/wiki/Computational_complexity_of_mathematical_operations) - a table putting multiplication next to division, GCD, square root and the rest.
+- [Galactic algorithm](https://en.wikipedia.org/wiki/Galactic_algorithm) - why the top of that table is not the top of this page's ladder, and a good short read in its own right.
 
 Background and context :
 
